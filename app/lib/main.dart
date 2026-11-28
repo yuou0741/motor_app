@@ -5,10 +5,11 @@ import 'models/fuel_models.dart';
 import 'pages/home_page.dart';
 import 'pages/setting_page.dart';
 import 'service/location_service.dart';
+import 'service/trip_tracker.dart';
 
-void main() {
-  runApp(const MotorFuelApp());
-}
+// void main() {
+//   runApp(const MotorFuelApp());
+// }
 
 class MotorFuelApp extends StatelessWidget {
   const MotorFuelApp({super.key});

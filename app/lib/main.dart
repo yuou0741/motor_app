@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'models/fuel_models.dart';
 import 'pages/home_page.dart';
 import 'pages/setting_page.dart';
+import 'service/location_service.dart';
 
 void main() {
   runApp(const MotorFuelApp());

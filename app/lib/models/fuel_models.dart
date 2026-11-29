@@ -82,4 +82,20 @@ class RefuelRecord {
         isFullTank: json['isFullTank'] as bool,
         refuelTimestamp: json['refuelTimestamp'] as String,
       );
+
+  /// 轉成 JSON 存在本機（多保留每公升油價供畫面顯示）
+  Map<String, dynamic> toLocalJson() => {
+        ...toJson(),
+        'pricePerLiter': pricePerLiter,
+      };
+
+  /// 從本機讀取的 JSON 還原成 RefuelRecord
+  factory RefuelRecord.fromLocalJson(Map<String, dynamic> json) => RefuelRecord(
+        recordId: json['recordId'] as String,
+        refuelPrice: json['refuelPrice'] as int,
+        fuelType: json['fuelType'] as String,
+        isFullTank: json['isFullTank'] as bool,
+        refuelTimestamp: json['refuelTimestamp'] as String,
+        pricePerLiter: (json['pricePerLiter'] as num?)?.toDouble(),
+      );
 }

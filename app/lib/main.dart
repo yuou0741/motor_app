@@ -4,12 +4,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'models/fuel_models.dart';
 import 'pages/home_page.dart';
 import 'pages/setting_page.dart';
+import 'pages/fuel_log_page.dart';
 import 'service/location_service.dart';
 import 'service/trip_tracker.dart';
 
-// void main() {
-//   runApp(const MotorFuelApp());
-// }
+void main() {
+  runApp(const MotorFuelApp());
+}
 
 class MotorFuelApp extends StatelessWidget {
   const MotorFuelApp({super.key});
@@ -56,6 +57,7 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
   double _currentFuelLevel = 3.2;
   double _currentFuelConsumption = 45.0;
   String _lastUpdateTime = '2026-11-29 00:20';
+  List<RefuelRecord> _refuelRecords = [];
 
   @override
   void initState() {
@@ -66,20 +68,39 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
   /// 從本機讀取上次存好的設定
   Future<void> _loadSavedData() async {
     final prefs = await SharedPreferences.getInstance();
+    
+    /// 讀取user設定
     final settingsStr = prefs.getString('user_settings');
-    if (settingsStr == null) return;
+    final UserSettings? loadedSettings = settingsStr != null
+        ? UserSettings.fromLocalJson(
+            jsonDecode(settingsStr) as Map<String, dynamic>,
+          )
+        : null;
 
-    final loaded = UserSettings.fromLocalJson(
-      jsonDecode(settingsStr) as Map<String, dynamic>,
-    );
+    /// 讀取加油紀錄
+    final recordsStr = prefs.getString('refuel_records');
+    List<RefuelRecord> loadedRecords = [];
+    if (recordsStr != null) {
+      final List<dynamic> decoded = jsonDecode(recordsStr) as List<dynamic>;
+      loadedRecords = decoded
+          .map((e) => RefuelRecord.fromLocalJson(e as Map<String, dynamic>))
+          .toList();
+    }
 
     setState(() {
-      _settings = loaded;
-      _currentFuelLevel =
-          prefs.getDouble('current_fuel_level') ?? loaded.initialFuelLevel;
-      _currentFuelConsumption = prefs.getDouble('current_fuel_consumption') ??
-          loaded.initialFuelConsumption;
+      if (loadedSettings != null) {
+        _settings = loadedSettings;
+        _currentFuelLevel = prefs.getDouble('current_fuel_level') ??
+            loadedSettings.initialFuelLevel;
+        _currentFuelConsumption =
+            prefs.getDouble('current_fuel_consumption') ??
+                loadedSettings.initialFuelConsumption;
+      } else {
+        _currentFuelLevel =
+            prefs.getDouble('current_fuel_level') ?? _currentFuelLevel;
+      }
       _lastUpdateTime = prefs.getString('last_update_time') ?? _lastUpdateTime;
+      _refuelRecords = loadedRecords;
     });
   }
 
@@ -97,12 +118,78 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
       _lastUpdateTime = formattedTime;
     });
 
-    // 把資料存進本機
+    // 把設定存進本機
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('user_settings', jsonEncode(newSettings.toLocalJson()));
     await prefs.setDouble('current_fuel_level', _currentFuelLevel);
     await prefs.setDouble('current_fuel_consumption', _currentFuelConsumption);
     await prefs.setString('last_update_time', _lastUpdateTime);
+  }
+
+  Future<void> _syncAfterRecordChange() async {
+    final now = DateTime.now();
+    final formattedTime =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} '
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+
+    setState(() {
+      _recalculateFuelLevel();
+      _lastUpdateTime = formattedTime;
+    });
+
+    await _saveRefuelRecords();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble('current_fuel_level', _currentFuelLevel);
+    await prefs.setString('last_update_time', _lastUpdateTime);
+  }
+
+  /// 新增加油紀錄
+  Future<void> _addRefuelRecord(RefuelRecord record) async {
+    _refuelRecords.add(record);
+    await _syncAfterRecordChange();
+  }
+
+  /// 編輯加油紀錄
+  Future<void> _editRefuelRecord(RefuelRecord updated) async {
+    final index =
+        _refuelRecords.indexWhere((r) => r.recordId == updated.recordId);
+    if (index != -1) {
+      _refuelRecords[index] = updated;
+      await _syncAfterRecordChange();
+    }
+  }
+
+  /// 刪除加油紀錄
+  Future<void> _deleteRefuelRecord(String recordId) async {
+    _refuelRecords.removeWhere((r) => r.recordId == recordId);
+    await _syncAfterRecordChange();
+  }
+
+  /// 將加油紀錄清單寫入本機
+  Future<void> _saveRefuelRecords() async {
+    final prefs = await SharedPreferences.getInstance();
+    final encoded =
+        jsonEncode(_refuelRecords.map((r) => r.toLocalJson()).toList());
+    await prefs.setString('refuel_records', encoded);
+  }
+
+  /// 依初始油量與現有加油紀錄（由舊到新）重新計算目前油量
+  void _recalculateFuelLevel() {
+    double level = _settings.initialFuelLevel;
+
+    final sorted = [..._refuelRecords]
+      ..sort((a, b) => a.refuelTimestamp.compareTo(b.refuelTimestamp));
+
+    for (final record in sorted) {
+      if (record.isFullTank) {
+        level = _settings.fuelTankCapacity;
+      } else if (record.pricePerLiter != null && record.pricePerLiter! > 0) {
+        final addedLiters = record.refuelPrice / record.pricePerLiter!;
+        level = (level + addedLiters).clamp(0.0, _settings.fuelTankCapacity);
+      }
+    }
+
+    _currentFuelLevel = level;
   }
 
   @override
@@ -114,7 +201,12 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
         currentFuelConsumption: _currentFuelConsumption,
         lastUpdateTime: _lastUpdateTime,
       ),
-      const PlaceholderPage(title: '紀錄加油', icon: Icons.local_gas_station),
+      FuelLogPage(
+        records: _refuelRecords,
+        onAdd: _addRefuelRecord,
+        onEdit: _editRefuelRecord,
+        onDelete: _deleteRefuelRecord,
+      ),
       const PlaceholderPage(title: '加油站與天氣', icon: Icons.cloud_outlined),
       SettingPage(
         currentSettings: _settings,
@@ -158,7 +250,7 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
   }
 }
 
-/// 還沒完成的兩個分頁暫時用的佔位畫面
+/// 還沒完成的分頁暫時用的佔位畫面
 class PlaceholderPage extends StatelessWidget {
   final String title;
   final IconData icon;

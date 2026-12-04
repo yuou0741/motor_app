@@ -26,6 +26,7 @@ class SettingPage extends StatefulWidget {
 
 class _SettingPageState extends State<SettingPage> {
   late String _selectedModel;
+  late TextEditingController _customModelController;
   late TextEditingController _tankController;
   late TextEditingController _consumptionController;
   late TextEditingController _initialFuelController;
@@ -37,8 +38,13 @@ class _SettingPageState extends State<SettingPage> {
   void initState() {
     super.initState();
     final s = widget.currentSettings;
-    _selectedModel =
-        commonScooters.containsKey(s.scooterModel) ? s.scooterModel : '自訂車型';
+    final bool isPreset = commonScooters.containsKey(s.scooterModel);
+
+    _selectedModel = isPreset ? s.scooterModel : '自訂車型';
+    // 如果之前已經存過自訂車名，打開頁面時自動帶回輸入框
+    _customModelController = TextEditingController(
+      text: (!isPreset && s.scooterModel != '自訂車型') ? s.scooterModel : '',
+    );
     _tankController = TextEditingController(text: s.fuelTankCapacity.toString());
     _consumptionController =
         TextEditingController(text: s.initialFuelConsumption.toString());
@@ -51,6 +57,7 @@ class _SettingPageState extends State<SettingPage> {
 
   @override
   void dispose() {
+    _customModelController.dispose();
     _tankController.dispose();
     _consumptionController.dispose();
     _initialFuelController.dispose();
@@ -72,6 +79,18 @@ class _SettingPageState extends State<SettingPage> {
   }
 
   void _handleSave() {
+    // 決定最終儲存的車型名稱
+    final String finalModelName = _selectedModel == '自訂車型'
+        ? _customModelController.text.trim()
+        : _selectedModel;
+
+    if (finalModelName.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('請輸入自訂車型名稱')),
+      );
+      return;
+    }
+
     final tank = double.tryParse(_tankController.text);
     final consumption = double.tryParse(_consumptionController.text);
     final initialFuel = double.tryParse(_initialFuelController.text);
@@ -91,7 +110,7 @@ class _SettingPageState extends State<SettingPage> {
 
     final updated = UserSettings(
       userId: widget.currentSettings.userId,
-      scooterModel: _selectedModel,
+      scooterModel: finalModelName,
       fuelTankCapacity: tank,
       initialFuelConsumption: consumption,
       initialFuelLevel: initialFuel.clamp(0.0, tank),
@@ -161,6 +180,20 @@ class _SettingPageState extends State<SettingPage> {
                       ),
                     ),
                   ),
+
+                  // 只有選「自訂車型」時才顯示車型名稱輸入框
+                  if (_selectedModel == '自訂車型') ...[
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: _customModelController,
+                      decoration: const InputDecoration(
+                        labelText: '自訂車型名稱',
+                        hintText: '例如：SYM DRG 158、YAMAHA 勁豪',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ],
+
                   const SizedBox(height: 16),
 
                   TextField(

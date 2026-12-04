@@ -6,6 +6,7 @@ import 'pages/home_page.dart';
 import 'pages/setting_page.dart';
 import 'pages/fuel_log_page.dart';
 import 'service/location_service.dart';
+import 'pages/station_weather_page.dart';
 import 'service/trip_tracker.dart';
 
 void main() {
@@ -207,7 +208,9 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
         onEdit: _editRefuelRecord,
         onDelete: _deleteRefuelRecord,
       ),
-      const PlaceholderPage(title: '加油站與天氣', icon: Icons.cloud_outlined),
+      StationWeatherPage(
+        settings: _settings,
+      ),
       SettingPage(
         currentSettings: _settings,
         onSave: _updateSettings,
@@ -245,35 +248,6 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
             label: '設定',
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// 還沒完成的分頁暫時用的佔位畫面
-class PlaceholderPage extends StatelessWidget {
-  final String title;
-  final IconData icon;
-
-  const PlaceholderPage({
-    super.key,
-    required this.title,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title), centerTitle: true),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 56, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(height: 12),
-            Text('$title 頁面（開發中）', style: const TextStyle(fontSize: 18)),
-          ],
-        ),
       ),
     );
   }

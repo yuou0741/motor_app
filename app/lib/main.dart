@@ -5,9 +5,8 @@ import 'models/fuel_models.dart';
 import 'pages/home_page.dart';
 import 'pages/setting_page.dart';
 import 'pages/fuel_log_page.dart';
-import 'service/location_service.dart';
 import 'pages/station_weather_page.dart';
-import 'service/trip_tracker.dart';
+import 'service/tracking_controller.dart';
 
 void main() {
   runApp(const MotorFuelApp());
@@ -59,11 +58,29 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
   double _currentFuelConsumption = 45.0;
   String _lastUpdateTime = '2026-11-29 00:20';
   List<RefuelRecord> _refuelRecords = [];
+  final TrackingController _tracking = TrackingController();
+
+  // 目前估計油量（起點油量扣掉 GPS 行駛距離用掉的油）
+  double get _estimatedFuel => _tracking.estimateFuel(
+      startLevel: _currentFuelLevel,
+      consumption: _currentFuelConsumption,
+      tankCapacity: _settings.fuelTankCapacity,
+    );
 
   @override
   void initState() {
     super.initState();
+    _tracking.addListener(() {
+    if (mounted) setState(() {});
+    });
     _loadSavedData();
+    _tracking.init(); // 不加 await，不擋畫面
+  }
+
+  @override
+  void dispose() {
+    _tracking.dispose();
+    super.dispose();
   }
 
   /// 從本機讀取上次存好的設定
@@ -117,7 +134,9 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
       _currentFuelLevel = newSettings.initialFuelLevel;
       _currentFuelConsumption = newSettings.initialFuelConsumption;
       _lastUpdateTime = formattedTime;
-    });
+      _tracking.reset();
+    }
+ );
 
     // 把設定存進本機
     final prefs = await SharedPreferences.getInstance();
@@ -198,7 +217,7 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
     final List<Widget> pages = [
       HomePage(
         settings: _settings,
-        currentFuelLevel: _currentFuelLevel,
+        currentFuelLevel: _estimatedFuel,//_currentFuelLevel,
         currentFuelConsumption: _currentFuelConsumption,
         lastUpdateTime: _lastUpdateTime,
       ),

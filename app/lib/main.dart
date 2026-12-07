@@ -60,13 +60,6 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
   List<RefuelRecord> _refuelRecords = [];
   final TrackingController _tracking = TrackingController();
 
-  // 目前估計油量（起點油量扣掉 GPS 行駛距離用掉的油）
-  double get _estimatedFuel => _tracking.estimateFuel(
-      startLevel: _currentFuelLevel,
-      consumption: _currentFuelConsumption,
-      tankCapacity: _settings.fuelTankCapacity,
-    );
-
   @override
   void initState() {
     super.initState();
@@ -217,7 +210,7 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
     final List<Widget> pages = [
       HomePage(
         settings: _settings,
-        currentFuelLevel: _estimatedFuel,//_currentFuelLevel,
+        currentFuelLevel: _currentFuelLevel,
         currentFuelConsumption: _currentFuelConsumption,
         lastUpdateTime: _lastUpdateTime,
       ),

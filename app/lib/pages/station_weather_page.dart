@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/fuel_models.dart';
+import '../service/notification_service.dart';
 
 /// 單筆時段預報（改存字串 condition，方便對應後端 JSON）
 class HourlyWeather {
@@ -127,7 +128,7 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
     _fetchData();
   }
 
-  /// ★ 之後串接同學 API / OM2M 時，只需要修改這個函式裡面的內容 ★
+  /// 之後串接同學 API / OM2M 時，只需要修改這個函式裡面的內容
   Future<void> _fetchData() async {
     setState(() {
       _isLoading = true;
@@ -135,7 +136,7 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
     });
 
     try {
-      // TODO: 給 API 網址後，改成：
+      // 給 API 網址後，改成：
       // final response = await http.get(Uri.parse('你的網址'));
       // final data = jsonDecode(response.body);
       // final loadedWeather = WeatherData.fromJson(data['weather']);
@@ -220,6 +221,13 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
         _stations = mockStations;
         _isLoading = false;
       });
+
+      // 等畫面資料都更新完，再檢查降雨機率是否超過門檻並發通知
+      await NotificationService.instance.checkRainAlert(
+        rainProbability: mockWeather.currentRainProb,
+        rainProbThreshold: widget.settings.rainProbThreshold,
+      );
+
     } catch (e) {
       if (!mounted) return;
       setState(() {

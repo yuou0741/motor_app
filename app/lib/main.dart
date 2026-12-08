@@ -7,8 +7,11 @@ import 'pages/setting_page.dart';
 import 'pages/fuel_log_page.dart';
 import 'pages/station_weather_page.dart';
 import 'service/tracking_controller.dart';
+import 'service/notification_service.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await NotificationService.instance.init();
   runApp(const MotorFuelApp());
 }
 
@@ -137,6 +140,12 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
     await prefs.setDouble('current_fuel_level', _currentFuelLevel);
     await prefs.setDouble('current_fuel_consumption', _currentFuelConsumption);
     await prefs.setString('last_update_time', _lastUpdateTime);
+  
+    await NotificationService.instance.checkLowFuelAlert(
+      currentFuelLevel: _currentFuelLevel,
+      fuelConsumption: _currentFuelConsumption,
+      lowFuelDayThreshold: _settings.lowFuelDayThreshold,
+    );
   }
 
   Future<void> _syncAfterRecordChange() async {
@@ -154,6 +163,12 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble('current_fuel_level', _currentFuelLevel);
     await prefs.setString('last_update_time', _lastUpdateTime);
+    
+    await NotificationService.instance.checkLowFuelAlert(
+      currentFuelLevel: _currentFuelLevel,
+      fuelConsumption: _currentFuelConsumption,
+      lowFuelDayThreshold: _settings.lowFuelDayThreshold,
+    );
   }
 
   /// 新增加油紀錄

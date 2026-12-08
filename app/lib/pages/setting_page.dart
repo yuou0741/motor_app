@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/fuel_models.dart';
+import '../service/notification_service.dart';
 
 /// 常見機車車型預設資料（油箱容量 L、平均油耗 km/L）
 const Map<String, Map<String, double>> commonScooters = {
@@ -41,7 +43,6 @@ class _SettingPageState extends State<SettingPage> {
     final bool isPreset = commonScooters.containsKey(s.scooterModel);
 
     _selectedModel = isPreset ? s.scooterModel : '自訂車型';
-    // 如果之前已經存過自訂車名，打開頁面時自動帶回輸入框
     _customModelController = TextEditingController(
       text: (!isPreset && s.scooterModel != '自訂車型') ? s.scooterModel : '',
     );
@@ -53,6 +54,17 @@ class _SettingPageState extends State<SettingPage> {
     _lowDayController =
         TextEditingController(text: s.lowFuelDayThreshold.toString());
     _rainProbThreshold = s.rainProbThreshold;
+
+    // 讀取上次儲存的通知開關狀態
+    _loadNotificationSetting();
+  }
+
+  Future<void> _loadNotificationSetting() async {
+    final enabled = await NotificationService.instance.isEnabled();
+    if (!mounted) return;
+    setState(() {
+      _notificationEnabled = enabled;
+    });
   }
 
   @override
@@ -73,13 +85,12 @@ class _SettingPageState extends State<SettingPage> {
         final preset = commonScooters[model]!;
         _tankController.text = preset['tank']!.toString();
         _consumptionController.text = preset['consumption']!.toString();
-        _initialFuelController.text = preset['tank']!.toString(); // 預設滿油
+        _initialFuelController.text = preset['tank']!.toString();
       }
     });
   }
 
-  void _handleSave() {
-    // 決定最終儲存的車型名稱
+  Future<void> _handleSave() async {
     final String finalModelName = _selectedModel == '自訂車型'
         ? _customModelController.text.trim()
         : _selectedModel;
@@ -118,8 +129,14 @@ class _SettingPageState extends State<SettingPage> {
       rainProbThreshold: _rainProbThreshold,
     );
 
+    // 將通知開關狀態存進本機
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(
+        NotificationService.enabledPrefsKey, _notificationEnabled);
+
     widget.onSave(updated);
 
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('設定已儲存！首頁數據已更新')),
     );
@@ -156,7 +173,6 @@ class _SettingPageState extends State<SettingPage> {
                   ),
                   const SizedBox(height: 16),
 
-                  // 機車車型下拉選單
                   const Text('機車車型',
                       style: TextStyle(fontSize: 13, color: Colors.black54)),
                   const SizedBox(height: 6),
@@ -181,7 +197,6 @@ class _SettingPageState extends State<SettingPage> {
                     ),
                   ),
 
-                  // 只有選「自訂車型」時才顯示車型名稱輸入框
                   if (_selectedModel == '自訂車型') ...[
                     const SizedBox(height: 14),
                     TextField(

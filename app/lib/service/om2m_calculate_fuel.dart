@@ -1,0 +1,131 @@
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import '../models/fuel_models.dart';
+
+typedef JsonMap = Map<String, dynamic>;
+typedef FuelPriceMap = Map<String, double>;
+
+/// 對應 OM2M MotorApp/MotorStatus 的最新計算結果
+class MotorStatus {
+  final double currentFuelLevel;       // 目前油量 (L)
+  final double remainingRange;         // 還能騎多少公里 (km)
+  final double remainingDays;          // 還能騎多少天 (天)
+  final double currentFuelConsumption; // 目前用於計算的油耗 (km/L)
+  final String updatedAt;
+
+  const MotorStatus({
+    required this.currentFuelLevel,
+    required this.remainingRange,
+    required this.remainingDays,
+    required this.currentFuelConsumption,
+    required this.updatedAt,
+  });
+
+  factory MotorStatus.fromJson(JsonMap json) => MotorStatus(
+        currentFuelLevel: (json['currentFuelLevel'] as num?)?.toDouble() ?? 0.0,
+        remainingRange: (json['remainingRange'] as num?)?.toDouble() ?? 0.0,
+        remainingDays: (json['remainingDays'] as num?)?.toDouble() ?? 0.0,
+        currentFuelConsumption:
+            (json['currentFuelConsumption'] as num?)?.toDouble() ?? 0.0,
+        updatedAt: json['updatedAt'] as String? ?? '',
+      );
+}
+
+class Om2mCalculateFuel {
+  // 等組員給伺服器資訊後，只需修改這兩行常數
+  // 注意：若用 Android 模擬器連電腦本機 OM2M，127.0.0.1 要改成 10.0.2.2
+  static const String baseUrl = 'http://127.0.0.1:8080/~/in-cse/in-name/MotorApp';
+  static const String origin = 'admin:admin';
+
+  static Map<String, String> _headers({bool isPost = false}) => {
+        'X-M2M-Origin': origin,
+        'Accept': 'application/json',
+        'Content-Type': isPost ? 'application/json;ty=4' : 'application/json',
+      };
+
+  /// 共用 POST 函式：把 JSON 物件包進 OM2M 規定的 m2m:cin 格式上傳
+  static Future<bool> _postContent(
+    String containerName,
+    JsonMap payload,
+  ) async {
+    try {
+      final uri = Uri.parse('$baseUrl/$containerName');
+      final body = jsonEncode({
+        'm2m:cin': {
+          'cnf': 'application/json',
+          'con': jsonEncode(payload),
+        }
+      });
+
+      final response = await http
+          .post(uri, headers: _headers(isPost: true), body: body)
+          .timeout(const Duration(seconds: 5));
+
+      final ok = response.statusCode == 201 || response.statusCode == 200;
+      debugPrint('OM2M POST ($containerName) 狀態碼: ${response.statusCode}');
+      return ok;
+    } catch (e) {
+      debugPrint('OM2M POST ($containerName) 失敗（已切換為離線模式）: $e');
+      return false;
+    }
+  }
+
+  /// 共用 GET 函式：抓取指定容器的最新一筆 (/la) 並解析 con
+  static Future<JsonMap?> _getLatestContent(
+    String containerName,
+  ) async {
+    try {
+      final uri = Uri.parse('$baseUrl/$containerName/la');
+      final response = await http
+          .get(uri, headers: _headers())
+          .timeout(const Duration(seconds: 5));
+
+      if (response.statusCode != 200) return null;
+
+      final decoded = jsonDecode(response.body) as JsonMap;
+      final cin = decoded['m2m:cin'] as JsonMap?;
+      final con = cin?['con'];
+
+      if (con is String) {
+        return jsonDecode(con) as JsonMap;
+      } else if (con is JsonMap) {
+        return con;
+      }
+      return null;
+    } catch (e) {
+      debugPrint('OM2M GET ($containerName/la) 失敗: $e');
+      return null;
+    }
+  }
+
+  /// 上傳初始設定到 MotorApp/UserInit
+  static Future<bool> postUserInit(UserSettings settings) {
+    return _postContent('UserInit', settings.toJson());
+  }
+
+  /// 上傳加油紀錄到 MotorApp/RefuelRecords
+  static Future<bool> postRefuelRecord(RefuelRecord record) {
+    return _postContent('RefuelRecords', record.toJson());
+  }
+
+  /// 抓取最新車輛油量狀態 (MotorApp/MotorStatus/la)
+  static Future<MotorStatus?> fetchLatestStatus() async {
+    final data = await _getLatestContent('MotorStatus');
+    if (data == null) return null;
+    return MotorStatus.fromJson(data);
+  }
+
+  /// 抓取每週油價 (MotorApp/WeeklyFuelPrices/la)
+  static Future<FuelPriceMap?> fetchWeeklyFuelPrices() async {
+    final data = await _getLatestContent('WeeklyFuelPrices');
+    final prices = data?['weeklyFuelPrices'] as JsonMap?;
+    if (prices == null) return null;
+
+    return {
+      '92': (prices['92'] as num?)?.toDouble() ?? 29.0,
+      '95': (prices['95'] as num?)?.toDouble() ?? 30.5,
+      '98': (prices['98'] as num?)?.toDouble() ?? 32.5,
+    };
+  }
+}

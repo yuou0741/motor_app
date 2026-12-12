@@ -1,5 +1,13 @@
 [
     {
+        "id": "72c8d4917c7074b9",
+        "type": "tab",
+        "label": "流程1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
         "id": "bea09681573b6a49",
         "type": "tab",
         "label": "0_OM2M初始化",
@@ -24,12 +32,18 @@
         "env": []
     },
     {
-        "id": "b9c51db3e19ee7a6",
+        "id": "6b9c4500a75c2f0d",
         "type": "tab",
         "label": "3_氣象與提醒廣播",
         "disabled": false,
         "info": "",
-        "env": []
+        "env": [
+            {
+                "name": "CWA_KEY",
+                "value": "CWA-CBF13FA9-8AF9-4A4B-8D68-6EB093D0D6B2",
+                "type": "str"
+            }
+        ]
     },
     {
         "id": "d78cc8a3e3229d7c",
@@ -210,6 +224,276 @@
         "wires": []
     },
     {
+        "id": "6433b0c7ca3ed32b",
+        "type": "inject",
+        "z": "bea09681573b6a49",
+        "name": "weather",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 90,
+        "y": 540,
+        "wires": [
+            [
+                "ce89c617befc71f9"
+            ]
+        ]
+    },
+    {
+        "id": "ce89c617befc71f9",
+        "type": "function",
+        "z": "bea09681573b6a49",
+        "name": "function 3",
+        "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=3\",\n    \"X-M2M-NM\": \"weather\"\n};\nmsg.payload = `<om2m:cnt xmlns:om2m=\"http://www.onem2m.org/xml/protocols\"></om2m:cnt>`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 280,
+        "y": 540,
+        "wires": [
+            [
+                "03054dd6c5b2d424"
+            ]
+        ]
+    },
+    {
+        "id": "03054dd6c5b2d424",
+        "type": "http request",
+        "z": "bea09681573b6a49",
+        "name": "",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/~/in-cse/in-name/MotorApp",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 480,
+        "y": 540,
+        "wires": [
+            [
+                "4c144def913a14df"
+            ]
+        ]
+    },
+    {
+        "id": "4c144def913a14df",
+        "type": "debug",
+        "z": "bea09681573b6a49",
+        "name": "debug 11",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 640,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "68932132db282d69",
+        "type": "inject",
+        "z": "bea09681573b6a49",
+        "name": "gps",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 90,
+        "y": 620,
+        "wires": [
+            [
+                "1a83de18b36a07d1"
+            ]
+        ]
+    },
+    {
+        "id": "1a83de18b36a07d1",
+        "type": "function",
+        "z": "bea09681573b6a49",
+        "name": "function 4",
+        "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=3\",\n    \"X-M2M-NM\": \"gps\"\n};\nmsg.payload = `<om2m:cnt xmlns:om2m=\"http://www.onem2m.org/xml/protocols\"></om2m:cnt>`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 280,
+        "y": 620,
+        "wires": [
+            [
+                "46ea9a8ed056c64e"
+            ]
+        ]
+    },
+    {
+        "id": "46ea9a8ed056c64e",
+        "type": "http request",
+        "z": "bea09681573b6a49",
+        "name": "",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/~/in-cse/in-name/MotorApp",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 480,
+        "y": 620,
+        "wires": [
+            [
+                "d445877b4466ec9b"
+            ]
+        ]
+    },
+    {
+        "id": "d445877b4466ec9b",
+        "type": "debug",
+        "z": "bea09681573b6a49",
+        "name": "debug 12",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 640,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "8006b3a62ed75c83",
+        "type": "inject",
+        "z": "bea09681573b6a49",
+        "name": "notify",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 90,
+        "y": 700,
+        "wires": [
+            [
+                "fcda3cc8703168c5"
+            ]
+        ]
+    },
+    {
+        "id": "fcda3cc8703168c5",
+        "type": "function",
+        "z": "bea09681573b6a49",
+        "name": "function 5",
+        "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=3\",\n    \"X-M2M-NM\": \"notify\"\n};\nmsg.payload = `<om2m:cnt xmlns:om2m=\"http://www.onem2m.org/xml/protocols\"></om2m:cnt>`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 280,
+        "y": 700,
+        "wires": [
+            [
+                "db1ab66563c12c81"
+            ]
+        ]
+    },
+    {
+        "id": "db1ab66563c12c81",
+        "type": "http request",
+        "z": "bea09681573b6a49",
+        "name": "",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/~/in-cse/in-name/MotorApp",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 480,
+        "y": 700,
+        "wires": [
+            [
+                "20e04d15bae93f39"
+            ]
+        ]
+    },
+    {
+        "id": "20e04d15bae93f39",
+        "type": "debug",
+        "z": "bea09681573b6a49",
+        "name": "debug 13",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 640,
+        "y": 700,
+        "wires": []
+    },
+    {
         "id": "f3f0eb5226a96235",
         "type": "inject",
         "z": "a472512bf909a8c9",
@@ -307,7 +591,8 @@
         "tosidebar": true,
         "console": false,
         "tostatus": false,
-        "complete": "false",
+        "complete": "payload",
+        "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
         "x": 980,
@@ -531,6 +816,602 @@
         "statusType": "auto",
         "x": 440,
         "y": 600,
+        "wires": []
+    },
+    {
+        "id": "4fa432d6cee02378",
+        "type": "inject",
+        "z": "6b9c4500a75c2f0d",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 100,
+        "y": 200,
+        "wires": [
+            [
+                "c2961119d5dbe633"
+            ]
+        ]
+    },
+    {
+        "id": "366446ac813ae7fd",
+        "type": "http request",
+        "z": "6b9c4500a75c2f0d",
+        "name": "GET Weather",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 280,
+        "y": 200,
+        "wires": [
+            [
+                "ad773e461efd6d5b"
+            ]
+        ]
+    },
+    {
+        "id": "ad773e461efd6d5b",
+        "type": "function",
+        "z": "6b9c4500a75c2f0d",
+        "name": "table",
+        "func": "const p = msg.payload;\nif (typeof p === 'string' || !p || !p.records) {\n  node.error('no records. status=' + msg.statusCode, msg);\n  return null;\n}\n\nconst list = p.records.Locations[0].Location;\nconst table = list.map(l => ({\n  county: l.LocationName,                 // 例如 \"連江縣\"、\"臺北市\"（用字以資料為準）\n  lat: parseFloat(l.Latitude),\n  lon: parseFloat(l.Longitude)\n}));\n\nglobal.set('countyTable', table, 'file');\nmsg.payload = `saved ${table.length} counties`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 200,
+        "wires": [
+            [
+                "4f0afb5bc551a885"
+            ]
+        ]
+    },
+    {
+        "id": "4f0afb5bc551a885",
+        "type": "debug",
+        "z": "6b9c4500a75c2f0d",
+        "name": "debug 7",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 620,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "12cd4f2f6357ee0c",
+        "type": "http in",
+        "z": "6b9c4500a75c2f0d",
+        "name": "POST",
+        "url": "/gps",
+        "method": "post",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 110,
+        "y": 280,
+        "wires": [
+            [
+                "a1a2e3c2671f3b8b"
+            ]
+        ]
+    },
+    {
+        "id": "a1a2e3c2671f3b8b",
+        "type": "function",
+        "z": "6b9c4500a75c2f0d",
+        "name": "getGPS",
+        "func": "let body = msg.payload;\n\n// OM2M 建立 subscription 時會先送一個驗證請求（vrq），只要回 200 就好\nif (body && body['m2m:sgn'] && body['m2m:sgn'].vrq) {\n  msg.statusCode = 200;\n  msg.headers = { 'X-M2M-RSC': '2000' };\n  msg.payload = '';\n  return msg;\n}\n\n// 取出實際資料\nlet data = body;\nif (body && body['m2m:sgn']) {\n  const rep = body['m2m:sgn'].nev && body['m2m:sgn'].nev.rep;\n  const cin = rep && rep['m2m:cin'];\n  data = cin ? cin.con : null;\n}\nif (typeof data === 'string') {\n  try { data = JSON.parse(data); } catch (e) { data = null; }\n}\n\n// 檢查必要欄位\nconst lat = data && parseFloat(data.latitude);\nconst lon = data && parseFloat(data.longitude);\nif (!data || isNaN(lat) || isNaN(lon)) {\n  node.warn('bad gps payload: ' + JSON.stringify(body).slice(0, 300));\n  msg.statusCode = 400;\n  msg.payload = { receiveCheck: false };\n  return msg;\n}\n\n// 存起來給天氣流程用\nflow.set('lastGps', { lat, lon, ts: data.gpsTimestamp });\n\n// 這次騎乘距離，交給油量模組用（先存 context，之後接油量流程再處理）\nif (data.recordDistance != null) {\n  flow.set('lastRecordDistance', {\n    km: parseFloat(data.recordDistance),\n    ts: data.gpsTimestamp\n  });\n}\n\nmsg.statusCode = 200;\nmsg.headers = { 'X-M2M-RSC': '2000' };\nmsg.payload = { receiveCheck: true };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 260,
+        "y": 280,
+        "wires": [
+            [
+                "c389a128fdbaf74c"
+            ]
+        ]
+    },
+    {
+        "id": "c389a128fdbaf74c",
+        "type": "http response",
+        "z": "6b9c4500a75c2f0d",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 450,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "f1eeb159b465a0a7",
+        "type": "inject",
+        "z": "6b9c4500a75c2f0d",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "05 6,12,18 * * *",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 100,
+        "y": 500,
+        "wires": [
+            [
+                "f9b3a10d6d711293"
+            ]
+        ]
+    },
+    {
+        "id": "f9b3a10d6d711293",
+        "type": "function",
+        "z": "6b9c4500a75c2f0d",
+        "name": "findPlace",
+        "func": "const pos = flow.get('lastGps');            // {lat, lon}，Flow B 寫入\nconst table = global.get('countyTable', 'file');\nif (!pos || !table) {\n  node.warn('lastGps=' + JSON.stringify(pos) + ' | countyTable=' + (table ? table.length : 'EMPTY'));\n  return null;\n}\nconst rad = x => x * Math.PI / 180;\nconst dist = (a, b) => {\n  const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);\n  const h = Math.sin(dLat / 2) ** 2 +\n            Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;\n  return 2 * 6371 * Math.asin(Math.sqrt(h));\n};\n\nlet best = null, bestD = Infinity;\nfor (const t of table) {\n  const d = dist(pos, t);\n  if (d < bestD) { bestD = d; best = t; }\n}\nif (bestD > 100) { node.warn('position too far from any county: ' + bestD.toFixed(0) + ' km'); return null; }\n\nflow.set('currentCounty', best.county);\nmsg.url = 'https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-D0047-091'\n  + '?Authorization=' + env.get('CWA_KEY')\n  + '&format=JSON'\n  + '&LocationName=' + encodeURIComponent(best.county);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 260,
+        "y": 500,
+        "wires": [
+            [
+                "f6d181598a57022d"
+            ]
+        ]
+    },
+    {
+        "id": "f6d181598a57022d",
+        "type": "http request",
+        "z": "6b9c4500a75c2f0d",
+        "name": "",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 460,
+        "y": 500,
+        "wires": [
+            [
+                "4b1ed9b2209c54bc",
+                "3ce07c29ccb383d9"
+            ]
+        ]
+    },
+    {
+        "id": "4b1ed9b2209c54bc",
+        "type": "function",
+        "z": "6b9c4500a75c2f0d",
+        "name": "judgment",
+        "func": "const p = msg.payload;\nif (typeof p === 'string' || !p || !p.records) {\n  node.error('no records. status=' + msg.statusCode + ' body=' + String(JSON.stringify(p)).slice(0, 300), msg);\n  return null;\n}\n\nconst threshold = flow.get('rainProbThreshold') ?? 50;\nconst county = flow.get('currentCounty');\nconst loc = p.records.Locations[0].Location.find(l => l.LocationName === county);\nif (!loc) { node.error('cannot find county ' + county, msg); return null; }\n\n// 診斷：列出每個因子的名稱、筆數、日期範圍（確認 7 天後可以刪掉）\nfor (const e of loc.WeatherElement) {\n  const t = e.Time || [];\n  node.warn(e.ElementName + ' | ' + t.length + ' 筆 | ' +\n    (t[0] ? t[0].StartTime : '-') + ' ~ ' + (t.length ? t[t.length - 1].StartTime : '-'));\n}\n\nconst el = loc.WeatherElement.find(e => e.ElementName === '12小時降雨機率');\nif (!el) {\n  node.error('no 12h rain element. have: ' + loc.WeatherElement.map(e => e.ElementName).join(','), msg);\n  return null;\n}\nfor (const t of el.Time) {\n  node.warn(t.StartTime.slice(5, 16) + ' → ' + JSON.stringify(t.ElementValue));\n}\n\nconst byDate = {};\nfor (const t of el.Time) {\n  const d = t.StartTime.slice(0, 10);\n  const v = parseInt(Object.values(t.ElementValue[0])[0]);\n  if (isNaN(v)) continue;\n  byDate[d] = Math.max(byDate[d] ?? 0, v);\n}\nconst days = Object.keys(byDate).sort()\n  .map(d => ({ date: d, maxPop: byDate[d], rainy: byDate[d] >= threshold }));\n\nconst periods = [];\nlet cur = null;\nconst nextDay = s => new Date(new Date(s + 'T00:00:00Z').getTime() + 86400000).toISOString().slice(0, 10);\nfor (const d of days) {\n  if (cur && nextDay(cur.end) !== d.date) {   // 中間缺資料的日子 → 雨期中斷\n    if (cur.len >= 2) periods.push(cur);\n    cur = null;\n  }\n  if (d.rainy) {\n    if (!cur) cur = { start: d.date, end: d.date, len: 1 };\n    else { cur.end = d.date; cur.len++; }\n  } else {\n    if (cur && cur.len >= 2) periods.push(cur);\n    cur = null;\n  }\n}\nif (cur && cur.len >= 2) periods.push(cur);\n\nconst nowMs = Date.now();\nconst slots = el.Time.map(t => {\n  const v = parseInt(Object.values(t.ElementValue[0])[0]);\n  return { start: t.StartTime, end: t.EndTime, pop: isNaN(v) ? null : v };\n}).filter(s => new Date(s.end).getTime() > nowMs);\nconst todayStr = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });\nconst curSlot = slots.find(s => new Date(s.start).getTime() <= nowMs);\nconst today = { date: todayStr, maxPop: byDate[todayStr] ?? null, currentPop: curSlot ? curSlot.pop : (slots[0] ? slots[0].pop : null) };\nconst next36h = slots.filter(s => new Date(s.start).getTime() < nowMs + 36 * 3600 * 1000);   // 涵蓋未來 36 小時的所有時段\n\nmsg.weather = { county, today, next36h, days, periods,\n                lastDataDate: days.length ? days[days.length - 1].date : null,\n                fetchedAt: new Date().toISOString() };\nflow.set('weather', msg.weather);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 620,
+        "y": 500,
+        "wires": [
+            [
+                "022682a3aec44459",
+                "2cc7ed34cd94bad2",
+                "f706e0378caad57c"
+            ]
+        ]
+    },
+    {
+        "id": "1847f7a2ba43463a",
+        "type": "function",
+        "z": "6b9c4500a75c2f0d",
+        "name": "notification",
+        "func": "msg.payload = { \"m2m:cin\": { con: JSON.stringify({\n  type: msg.notify.type,\n  startDate: msg.notify.start,\n  remainingDays: msg.notify.remainingDays,\n  periodEnd: msg.periodEnd\n}) } };\nmsg.headers = {\n  \"X-M2M-Origin\": \"admin:admin\",\n  \"X-M2M-RI\": String(Date.now()),\n  \"Content-Type\": \"application/json;ty=4;charset=UTF-8\"\n};\nmsg.url = \"http://127.0.0.1:8080/~/in-cse/in-name/MotorApp/notify\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 290,
+        "y": 600,
+        "wires": [
+            [
+                "3edd85edd1f2a274"
+            ]
+        ]
+    },
+    {
+        "id": "3edd85edd1f2a274",
+        "type": "http request",
+        "z": "6b9c4500a75c2f0d",
+        "name": "POST notify",
+        "method": "POST",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 460,
+        "y": 600,
+        "wires": [
+            [
+                "dcae988a72ab434d",
+                "b9b0955698ec9e90"
+            ]
+        ]
+    },
+    {
+        "id": "dcae988a72ab434d",
+        "type": "debug",
+        "z": "6b9c4500a75c2f0d",
+        "name": "debug 8",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 620,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "af6fd6d58dfa78f2",
+        "type": "inject",
+        "z": "6b9c4500a75c2f0d",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 90,
+        "y": 380,
+        "wires": [
+            [
+                "a57be28cd0db6d2d"
+            ]
+        ]
+    },
+    {
+        "id": "a57be28cd0db6d2d",
+        "type": "function",
+        "z": "6b9c4500a75c2f0d",
+        "name": "test",
+        "func": "flow.set('lastGps', { lat: 25.0330, lon: 121.5654 });\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 250,
+        "y": 380,
+        "wires": [
+            [
+                "4d16d03a134f439b"
+            ]
+        ]
+    },
+    {
+        "id": "4d16d03a134f439b",
+        "type": "debug",
+        "z": "6b9c4500a75c2f0d",
+        "name": "debug 9",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 460,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "3ce07c29ccb383d9",
+        "type": "debug",
+        "z": "6b9c4500a75c2f0d",
+        "name": "b",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 610,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "022682a3aec44459",
+        "type": "debug",
+        "z": "6b9c4500a75c2f0d",
+        "name": "c",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 810,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "1bb4cf98321b6a19",
+        "type": "debug",
+        "z": "6b9c4500a75c2f0d",
+        "name": "d",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 290,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "6b0864cfd9975f85",
+        "type": "debug",
+        "z": "6b9c4500a75c2f0d",
+        "name": "debug 10",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 460,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "ee854679a30255da",
+        "type": "function",
+        "z": "6b9c4500a75c2f0d",
+        "name": "test",
+        "func": "flow.set('lastGps', { lat: 25.0330, lon: 121.5654 });\nflow.set('rainProbThreshold', 40);\nflow.set('remainingDays', 2);\nflow.set('notifiedRainPeriodEndDate', null);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 250,
+        "y": 340,
+        "wires": [
+            [
+                "6b0864cfd9975f85"
+            ]
+        ]
+    },
+    {
+        "id": "ae423fab30c8c7ed",
+        "type": "inject",
+        "z": "6b9c4500a75c2f0d",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 90,
+        "y": 340,
+        "wires": [
+            [
+                "ee854679a30255da"
+            ]
+        ]
+    },
+    {
+        "id": "2cc7ed34cd94bad2",
+        "type": "function",
+        "z": "6b9c4500a75c2f0d",
+        "name": "compareFuel",
+        "func": "const { periods } = msg.weather;\nconst remainingDays = flow.get('remainingDays');\nconst lastNotified = flow.get('notifiedRainPeriodEndDate');\n\nif (!periods.length) { node.warn('no rain period, days=' + JSON.stringify(msg.weather.days)); return null; }\nif (remainingDays == null) { node.warn('remainingDays not set'); return null; }\n\nconst today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });\nconst p = periods[0];                                // 最近的一個雨期\nif (p.end === lastNotified) return null;             // 同一雨期只通知一次\n\nconst dayDiff = (a, b) => {\n  const ms = new Date(b).getTime() - new Date(a).getTime();\n  return Math.round(ms / 86400000);\n};\nconst needDays = dayDiff(today, p.end) + 1 + 1;      // 今天到雨期結束 + 預設再下一天\n\nconst fmt = d => `${+d.slice(5, 7)}月${+d.slice(8, 10)}日`;\nif (remainingDays < needDays) {\n  msg.notify = { type: 'rainRefuel', text: `${fmt(p.start)}前請加油`, start: p.start, remainingDays: Math.floor(remainingDays) };\n} else {\n  msg.notify = { type: 'rainInfo', start: p.start, remainingDays: Math.floor(remainingDays),\n    text: `${fmt(p.start)}起可能下雨，目前油量約可騎${Math.floor(remainingDays)}天` };\n}\nmsg.periodEnd = p.end;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 110,
+        "y": 600,
+        "wires": [
+            [
+                "1847f7a2ba43463a",
+                "1bb4cf98321b6a19"
+            ]
+        ]
+    },
+    {
+        "id": "b9b0955698ec9e90",
+        "type": "function",
+        "z": "6b9c4500a75c2f0d",
+        "name": "markNotified",
+        "func": "if (msg.statusCode === 201 || msg.statusCode === 200) {\n  flow.set('notifiedRainPeriodEndDate', msg.periodEnd);\n} else {\n  node.warn('notify POST failed, status=' + msg.statusCode);\n}\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 640,
+        "y": 650,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "c2961119d5dbe633",
+        "type": "function",
+        "z": "6b9c4500a75c2f0d",
+        "name": "setUrl",
+        "func": "msg.url = 'https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-D0047-091?Authorization=' + env.get('CWA_KEY') + '&format=JSON';\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 190,
+        "y": 150,
+        "wires": [
+            [
+                "366446ac813ae7fd"
+            ]
+        ]
+    },
+    {
+        "id": "f706e0378caad57c",
+        "type": "function",
+        "z": "6b9c4500a75c2f0d",
+        "name": "weatherToCin",
+        "func": "const w = msg.weather;\nmsg.payload = { \"m2m:cin\": { con: JSON.stringify({\n  county: w.county,\n  fetchedAt: w.fetchedAt,\n  today: w.today,\n  next36h: w.next36h,\n  days: w.days,\n  periods: w.periods\n}) } };\nmsg.headers = {\n  \"X-M2M-Origin\": \"admin:admin\",\n  \"X-M2M-RI\": String(Date.now()),\n  \"Content-Type\": \"application/json;ty=4;charset=UTF-8\"\n};\nmsg.url = \"http://127.0.0.1:8080/~/in-cse/in-name/MotorApp/weather\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 830,
+        "y": 560,
+        "wires": [
+            [
+                "3765d973f2417e18"
+            ]
+        ]
+    },
+    {
+        "id": "3765d973f2417e18",
+        "type": "http request",
+        "z": "6b9c4500a75c2f0d",
+        "name": "POST weather",
+        "method": "POST",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 1010,
+        "y": 560,
+        "wires": [
+            [
+                "57ce402e42666e20"
+            ]
+        ]
+    },
+    {
+        "id": "57ce402e42666e20",
+        "type": "debug",
+        "z": "6b9c4500a75c2f0d",
+        "name": "weather POST result",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1200,
+        "y": 560,
         "wires": []
     }
 ]

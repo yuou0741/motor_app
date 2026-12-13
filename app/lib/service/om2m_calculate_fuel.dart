@@ -40,6 +40,7 @@ class Om2mCalculateFuel {
 
   static Map<String, String> _headers({bool isPost = false}) => {
         'X-M2M-Origin': origin,
+        'X-M2M-RI': DateTime.now().millisecondsSinceEpoch.toString(),
         'Accept': 'application/json',
         'Content-Type': isPost ? 'application/json;ty=4' : 'application/json',
       };

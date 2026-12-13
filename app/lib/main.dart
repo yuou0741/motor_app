@@ -8,6 +8,7 @@ import 'pages/fuel_log_page.dart';
 import 'pages/station_weather_page.dart';
 import 'service/tracking_controller.dart';
 import 'service/notification_service.dart';
+import 'service/om2m_calculate_fuel.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -59,18 +60,32 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
 
   double _currentFuelLevel = 3.2;
   double _currentFuelConsumption = 45.0;
+  double? _remainingDays; // 來自 OM2M MotorStatus 的預估可騎天數
   String _lastUpdateTime = '2026-11-29 00:20';
   List<RefuelRecord> _refuelRecords = [];
+
+  // 本週油價（預設值，連線成功後會被 OM2M 最新牌價覆蓋）
+  Map<String, double> _weeklyFuelPrices = {
+    '92': 29.0,
+    '95': 30.5,
+    '98': 32.5,
+  };
+
   final TrackingController _tracking = TrackingController();
 
   @override
   void initState() {
     super.initState();
     _tracking.addListener(() {
-    if (mounted) setState(() {});
+      if (mounted) setState(() {});
     });
-    _loadSavedData();
+    _initData();
     _tracking.init(); // 不加 await，不擋畫面
+  }
+
+  Future<void> _initData() async {
+    await _loadSavedData();
+    await _syncFromOm2m(); // 讀取完本機後，背景向 OM2M 同步最新狀態與油價
   }
 
   @override
@@ -82,8 +97,7 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
   /// 從本機讀取上次存好的設定
   Future<void> _loadSavedData() async {
     final prefs = await SharedPreferences.getInstance();
-    
-    /// 讀取user設定
+
     final settingsStr = prefs.getString('user_settings');
     final UserSettings? loadedSettings = settingsStr != null
         ? UserSettings.fromLocalJson(
@@ -91,7 +105,6 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
           )
         : null;
 
-    /// 讀取加油紀錄
     final recordsStr = prefs.getString('refuel_records');
     List<RefuelRecord> loadedRecords = [];
     if (recordsStr != null) {
@@ -113,12 +126,70 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
         _currentFuelLevel =
             prefs.getDouble('current_fuel_level') ?? _currentFuelLevel;
       }
+      final savedDays = prefs.getDouble('remaining_days');
+      if (savedDays != null && savedDays > 0) {
+        _remainingDays = savedDays;
+      }
       _lastUpdateTime = prefs.getString('last_update_time') ?? _lastUpdateTime;
       _refuelRecords = loadedRecords;
     });
   }
 
-  /// 更新設定並寫入本機
+  /// 從 OM2M 抓取最新油價與車輛狀態（若連不上則自動維持本機數值）
+  Future<void> _syncFromOm2m() async {
+    final prices = await Om2mCalculateFuel.fetchWeeklyFuelPrices();
+    final status = await Om2mCalculateFuel.fetchLatestStatus();
+
+    if (!mounted) return;
+    final prefs = await SharedPreferences.getInstance();
+
+    if (prices != null) {
+      setState(() {
+        _weeklyFuelPrices = prices;
+      });
+    }
+
+    if (status != null && status.currentFuelLevel > 0) {
+      setState(() {
+        _currentFuelLevel = status.currentFuelLevel;
+        if (status.currentFuelConsumption > 0) {
+          _currentFuelConsumption = status.currentFuelConsumption;
+        }
+        if (status.remainingDays > 0) {
+          _remainingDays = status.remainingDays;
+        }
+        if (status.updatedAt.isNotEmpty) {
+          _lastUpdateTime = status.updatedAt;
+        }
+      });
+
+      await prefs.setDouble('current_fuel_level', _currentFuelLevel);
+      await prefs.setDouble('current_fuel_consumption', _currentFuelConsumption);
+      if (_remainingDays != null) {
+        await prefs.setDouble('remaining_days', _remainingDays!);
+      }
+
+      await _triggerLowFuelCheck();
+    }
+  }
+
+  /// 依目前油量與天數檢查是否發送低油量通知
+  Future<void> _triggerLowFuelCheck() async {
+    final double remainingKm = _currentFuelLevel * _currentFuelConsumption;
+    final double effectiveDailyKm =
+        (_remainingDays != null && _remainingDays! > 0)
+            ? (remainingKm / _remainingDays!)
+            : 15.0;
+
+    await NotificationService.instance.checkLowFuelAlert(
+      currentFuelLevel: _currentFuelLevel,
+      fuelConsumption: _currentFuelConsumption,
+      lowFuelDayThreshold: _settings.lowFuelDayThreshold,
+      dailyKm: effectiveDailyKm,
+    );
+  }
+
+  /// 更新設定並寫入本機 + 上傳 OM2M
   Future<void> _updateSettings(UserSettings newSettings) async {
     final now = DateTime.now();
     final formattedTime =
@@ -129,10 +200,10 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
       _settings = newSettings;
       _currentFuelLevel = newSettings.initialFuelLevel;
       _currentFuelConsumption = newSettings.initialFuelConsumption;
+      _remainingDays = null;
       _lastUpdateTime = formattedTime;
       _tracking.reset();
-    }
- );
+    });
 
     // 把設定存進本機
     final prefs = await SharedPreferences.getInstance();
@@ -140,12 +211,16 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
     await prefs.setDouble('current_fuel_level', _currentFuelLevel);
     await prefs.setDouble('current_fuel_consumption', _currentFuelConsumption);
     await prefs.setString('last_update_time', _lastUpdateTime);
-  
-    await NotificationService.instance.checkLowFuelAlert(
-      currentFuelLevel: _currentFuelLevel,
-      fuelConsumption: _currentFuelConsumption,
-      lowFuelDayThreshold: _settings.lowFuelDayThreshold,
-    );
+    await prefs.remove('remaining_days');
+
+    // 上傳初始設定到 OM2M (MotorApp/UserInit)
+    final uploaded = await Om2mCalculateFuel.postUserInit(newSettings);
+    if (uploaded) {
+      await Future.delayed(const Duration(milliseconds: 800));
+      await _syncFromOm2m();
+    } else {
+      await _triggerLowFuelCheck();
+    }
   }
 
   Future<void> _syncAfterRecordChange() async {
@@ -163,18 +238,20 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble('current_fuel_level', _currentFuelLevel);
     await prefs.setString('last_update_time', _lastUpdateTime);
-    
-    await NotificationService.instance.checkLowFuelAlert(
-      currentFuelLevel: _currentFuelLevel,
-      fuelConsumption: _currentFuelConsumption,
-      lowFuelDayThreshold: _settings.lowFuelDayThreshold,
-    );
+
+    await _triggerLowFuelCheck();
   }
 
-  /// 新增加油紀錄
+  /// 新增加油紀錄（本機儲存 + 上傳 OM2M）
   Future<void> _addRefuelRecord(RefuelRecord record) async {
     _refuelRecords.add(record);
     await _syncAfterRecordChange();
+
+    final uploaded = await Om2mCalculateFuel.postRefuelRecord(record);
+    if (uploaded) {
+      await Future.delayed(const Duration(milliseconds: 800));
+      await _syncFromOm2m();
+    }
   }
 
   /// 編輯加油紀錄
@@ -227,10 +304,13 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
         settings: _settings,
         currentFuelLevel: _currentFuelLevel,
         currentFuelConsumption: _currentFuelConsumption,
+        remainingDays: _remainingDays,
         lastUpdateTime: _lastUpdateTime,
+        onRefresh: _syncFromOm2m,
       ),
       FuelLogPage(
         records: _refuelRecords,
+        fuelPrices: _weeklyFuelPrices,
         onAdd: _addRefuelRecord,
         onEdit: _editRefuelRecord,
         onDelete: _deleteRefuelRecord,

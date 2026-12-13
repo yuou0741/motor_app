@@ -1,24 +1,31 @@
+import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
+import 'package:http/http.dart' as http;
 import '../models/fuel_models.dart';
 import '../service/notification_service.dart';
+import '../service/om2m_calculate_fuel.dart';
 
-/// 單筆時段預報（改存字串 condition，方便對應後端 JSON）
+typedef JsonMap = Map<String, dynamic>;
+
+/// 單筆時段預報（支援組員 Node-RED 的 next36h 格式）
 class HourlyWeather {
   final String timeLabel;
-  final String condition; // 例如: 'sunny', 'cloudy', 'rain', 'heavy_rain'
-  final int temperature;
+  final String condition; // 'sunny', 'cloudy', 'rain', 'heavy_rain'
+  final int? temperature; // 組員的氣象 API 僅抓降雨機率，故溫度改為選填
   final int rainProbability;
 
   const HourlyWeather({
     required this.timeLabel,
     required this.condition,
-    required this.temperature,
+    this.temperature,
     required this.rainProbability,
   });
 
-  /// 依後端傳來的天氣關鍵字自動對應圖示
+  /// 依天氣關鍵字自動對應圖示
   IconData get icon {
-    if (condition.contains('heavy') || condition.contains('雷') || condition.contains('大雨')) {
+    if (condition.contains('heavy') ||
+        condition.contains('雷') ||
+        condition.contains('大雨')) {
       return Icons.cloudy_snowing;
     }
     if (condition.contains('rain') || condition.contains('雨')) {
@@ -30,40 +37,91 @@ class HourlyWeather {
     return Icons.wb_cloudy_outlined;
   }
 
-  /// 之後串接後端 API 時直接用這個解析（欄位名稱到時候對照同學的 JSON 改就好）
-  factory HourlyWeather.fromJson(Map<String, dynamic> json) => HourlyWeather(
-        timeLabel: json['timeLabel'] as String? ?? '',
-        condition: json['condition'] as String? ?? 'cloudy',
-        temperature: (json['temperature'] as num?)?.toInt() ?? 0,
-        rainProbability: (json['rainProbability'] as num?)?.toInt() ?? 0,
-      );
+  /// 解析組員 Node-RED next36h 陣列中的單筆時段：{ start, end, pop }
+  factory HourlyWeather.fromCwaSlot(JsonMap json) {
+    final String startStr = json['start'] as String? ?? '';
+    final int pop = (json['pop'] as num?)?.toInt() ?? 0;
+
+    // 從 ISO 時間字串取出「HH:mm」（例如 "2026-12-13T18:00:00+08:00" -> "18:00"）
+    String label = startStr;
+    final dt = DateTime.tryParse(startStr);
+    if (dt != null) {
+      final local = dt.toLocal();
+      label =
+          '${local.month}/${local.day} ${local.hour.toString().padLeft(2, '0')}:00';
+    } else if (startStr.length >= 16) {
+      label = startStr.substring(11, 16);
+    }
+
+    // 依降雨機率自動推斷圖示狀態
+    String inferredCondition = 'sunny';
+    if (pop >= 70) {
+      inferredCondition = 'heavy_rain';
+    } else if (pop >= 40) {
+      inferredCondition = 'rain';
+    } else if (pop >= 20) {
+      inferredCondition = 'cloudy';
+    }
+
+    return HourlyWeather(
+      timeLabel: label,
+      condition: inferredCondition,
+      temperature: null,
+      rainProbability: pop,
+    );
+  }
 }
 
-/// 整包天氣資料
+/// 整包天氣資料（對應 OM2M MotorApp/weather/la）
 class WeatherData {
   final String locationName;
-  final int currentTemp;
+  final int? currentTemp;
   final int currentRainProb;
+  final int? todayMaxRainProb;
   final String weatherDesc;
   final List<HourlyWeather> forecasts;
 
   const WeatherData({
     required this.locationName,
-    required this.currentTemp,
+    this.currentTemp,
     required this.currentRainProb,
+    this.todayMaxRainProb,
     required this.weatherDesc,
     required this.forecasts,
   });
 
-  factory WeatherData.fromJson(Map<String, dynamic> json) => WeatherData(
-        locationName: json['locationName'] as String? ?? '目前位置',
-        currentTemp: (json['currentTemp'] as num?)?.toInt() ?? 0,
-        currentRainProb: (json['currentRainProb'] as num?)?.toInt() ?? 0,
-        weatherDesc: json['weatherDesc'] as String? ?? '',
-        forecasts: (json['forecasts'] as List<dynamic>? ?? [])
-            .map((e) => HourlyWeather.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
+  /// 解析組員 Node-RED POST 到 MotorApp/weather 的 JSON
+  factory WeatherData.fromOm2mJson(JsonMap json) {
+    final today = json['today'] as JsonMap? ?? {};
+    final int currentPop = (today['currentPop'] as num?)?.toInt() ??
+        (today['maxPop'] as num?)?.toInt() ??
+        0;
+    final int? maxPop = (today['maxPop'] as num?)?.toInt();
+
+    final rawSlots = json['next36h'] as List<dynamic>? ?? [];
+    final parsedForecasts = rawSlots
+        .take(4) // 畫面上最多顯示未來 4 個時段，版面最整齊
+        .map((e) => HourlyWeather.fromCwaSlot(e as JsonMap))
+        .toList();
+
+    String desc = '晴時多雲';
+    if (currentPop >= 70) {
+      desc = '高機率降雨';
+    } else if (currentPop >= 40) {
+      desc = '短暫陣雨機率高';
+    } else if (currentPop >= 20) {
+      desc = '多雲局部短暫雨';
+    }
+
+    return WeatherData(
+      locationName: json['county'] as String? ?? '目前位置',
+      currentTemp: null,
+      currentRainProb: currentPop,
+      todayMaxRainProb: maxPop,
+      weatherDesc: desc,
+      forecasts: parsedForecasts,
+    );
+  }
 }
 
 /// 單筆加油站資料
@@ -74,7 +132,7 @@ class GasStation {
   final String address;
   final bool is24Hours;
   final List<String> fuelTypes;
-  final double? lat; // 預留經緯度給之後地圖導航用
+  final double? lat;
   final double? lng;
 
   const GasStation({
@@ -88,7 +146,7 @@ class GasStation {
     this.lng,
   });
 
-  factory GasStation.fromJson(Map<String, dynamic> json) => GasStation(
+  factory GasStation.fromJson(JsonMap json) => GasStation(
         name: json['name'] as String? ?? '',
         brand: json['brand'] as String? ?? '',
         distanceKm: (json['distanceKm'] as num?)?.toDouble() ?? 0.0,
@@ -128,7 +186,40 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
     _fetchData();
   }
 
-  /// 之後串接同學 API / OM2M 時，只需要修改這個函式裡面的內容
+  /// 從 OM2M 抓取 MotorApp/weather/la（連不上時自動退回預設模擬資料）
+  Future<WeatherData?> _fetchWeatherFromOm2m() async {
+    try {
+      final uri = Uri.parse('${Om2mCalculateFuel.baseUrl}/weather/la');
+      final response = await http.get(
+        uri,
+        headers: {
+          'X-M2M-Origin': Om2mCalculateFuel.origin,
+          'X-M2M-RI': DateTime.now().millisecondsSinceEpoch.toString(),
+          'Accept': 'application/json',
+        },
+      ).timeout(const Duration(seconds: 5));
+
+      if (response.statusCode != 200) return null;
+
+      final decoded = jsonDecode(response.body) as JsonMap;
+      final cin = decoded['m2m:cin'] as JsonMap?;
+      final con = cin?['con'];
+
+      JsonMap? weatherJson;
+      if (con is String) {
+        weatherJson = jsonDecode(con) as JsonMap;
+      } else if (con is JsonMap) {
+        weatherJson = con;
+      }
+
+      if (weatherJson == null) return null;
+      return WeatherData.fromOm2mJson(weatherJson);
+    } catch (e) {
+      debugPrint('OM2M GET (weather/la) 失敗（已切換為離線模擬資料）: $e');
+      return null;
+    }
+  }
+
   Future<void> _fetchData() async {
     setState(() {
       _isLoading = true;
@@ -136,21 +227,15 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
     });
 
     try {
-      // 給 API 網址後，改成：
-      // final response = await http.get(Uri.parse('你的網址'));
-      // final data = jsonDecode(response.body);
-      // final loadedWeather = WeatherData.fromJson(data['weather']);
-      // final loadedStations = (data['stations'] as List)
-      //     .map((e) => GasStation.fromJson(e))
-      //     .toList();
+      // 嘗試從 OM2M 抓取組員 Node-RED 整理好的真實天氣資料
+      final om2mWeather = await _fetchWeatherFromOm2m();
 
-      // 目前先用假資料模擬載入完成
-      await Future.delayed(const Duration(milliseconds: 250));
-
+      // 離線備援天氣資料
       const mockWeather = WeatherData(
-        locationName: '目前位置附近',
+        locationName: '基隆市中正區（離線預覽）',
         currentTemp: 22,
         currentRainProb: 60,
+        todayMaxRainProb: 70,
         weatherDesc: '多雲短暫陣雨',
         forecasts: [
           HourlyWeather(
@@ -180,6 +265,7 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
         ],
       );
 
+      // 附近加油站（等綠色組員接好 Google Maps API 後替換此處）
       const mockStations = [
         GasStation(
           name: '中油 祥豐站',
@@ -215,19 +301,20 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
         ),
       ];
 
+      final finalWeather = om2mWeather ?? mockWeather;
+
       if (!mounted) return;
       setState(() {
-        _weather = mockWeather;
+        _weather = finalWeather;
         _stations = mockStations;
         _isLoading = false;
       });
 
       // 等畫面資料都更新完，再檢查降雨機率是否超過門檻並發通知
       await NotificationService.instance.checkRainAlert(
-        rainProbability: mockWeather.currentRainProb,
+        rainProbability: finalWeather.currentRainProb,
         rainProbThreshold: widget.settings.rainProbThreshold,
       );
-
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -281,7 +368,8 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.cloud_off_outlined, size: 48, color: Colors.black45),
+            const Icon(Icons.cloud_off_outlined,
+                size: 48, color: Colors.black45),
             const SizedBox(height: 12),
             Text(_errorMessage!, style: const TextStyle(color: Colors.black54)),
             const SizedBox(height: 12),
@@ -360,6 +448,11 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
     ColorScheme colorScheme,
     bool isRainAlert,
   ) {
+    // 若有溫度就顯示「22°C 多雲短暫陣雨」，若來自 OM2M 僅有降雨資料則顯示「短暫陣雨機率高」
+    final String mainTitle = weather.currentTemp != null
+        ? '${weather.currentTemp}°C  ${weather.weatherDesc}'
+        : weather.weatherDesc;
+
     return Card(
       elevation: 0,
       color: Colors.white,
@@ -377,30 +470,43 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.location_on_outlined,
-                            size: 16, color: colorScheme.primary),
-                        const SizedBox(width: 4),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.location_on_outlined,
+                              size: 16, color: colorScheme.primary),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              weather.locationName,
+                              style: const TextStyle(
+                                  fontSize: 13, color: Colors.black54),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        mainTitle,
+                        style: const TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      if (weather.todayMaxRainProb != null) ...[
+                        const SizedBox(height: 2),
                         Text(
-                          weather.locationName,
+                          '今日最高降雨機率 ${weather.todayMaxRainProb}%',
                           style: const TextStyle(
-                              fontSize: 13, color: Colors.black54),
+                              fontSize: 12, color: Colors.black45),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${weather.currentTemp}°C  ${weather.weatherDesc}',
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -470,38 +576,45 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
 
-            // 未來時段預報列
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: weather.forecasts.map((item) {
-                return Expanded(
-                  child: Column(
-                    children: [
-                      Text(
-                        item.timeLabel,
-                        style: const TextStyle(
-                            fontSize: 12, color: Colors.black54),
-                      ),
-                      const SizedBox(height: 6),
-                      Icon(item.icon, size: 22, color: colorScheme.primary),
-                      const SizedBox(height: 6),
-                      Text(
-                        '${item.temperature}°',
-                        style: const TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.bold),
-                      ),
-                      Text(
-                        '${item.rainProbability}%',
-                        style: TextStyle(
-                            fontSize: 11, color: Colors.blue.shade700),
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
-            ),
+            if (weather.forecasts.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              // 未來時段預報列
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: weather.forecasts.map((item) {
+                  return Expanded(
+                    child: Column(
+                      children: [
+                        Text(
+                          item.timeLabel,
+                          style: const TextStyle(
+                              fontSize: 11, color: Colors.black54),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 6),
+                        Icon(item.icon, size: 22, color: colorScheme.primary),
+                        const SizedBox(height: 6),
+                        if (item.temperature != null)
+                          Text(
+                            '${item.temperature}°',
+                            style: const TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.bold),
+                          ),
+                        Text(
+                          '${item.rainProbability}%',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.blue.shade700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
           ],
         ),
       ),

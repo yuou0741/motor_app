@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/fuel_models.dart';
 
-/// 當週參考油價（之後接上 OM2M 油價 API 時可直接替換成動態資料）
+/// 預設參考油價（當 OM2M 尚未連線時使用）
 const Map<String, double> defaultFuelPrices = {
   '92': 29.0,
   '95': 30.5,
@@ -10,6 +10,7 @@ const Map<String, double> defaultFuelPrices = {
 
 class FuelLogPage extends StatelessWidget {
   final List<RefuelRecord> records;
+  final Map<String, double> fuelPrices;
   final ValueChanged<RefuelRecord> onAdd;
   final ValueChanged<RefuelRecord> onEdit;
   final ValueChanged<String> onDelete;
@@ -17,6 +18,7 @@ class FuelLogPage extends StatelessWidget {
   const FuelLogPage({
     super.key,
     required this.records,
+    this.fuelPrices = defaultFuelPrices,
     required this.onAdd,
     required this.onEdit,
     required this.onDelete,
@@ -45,6 +47,7 @@ class FuelLogPage extends StatelessWidget {
     );
     final unitPriceController = TextEditingController(
       text: (existingRecord?.pricePerLiter ??
+              fuelPrices[selectedFuelType] ??
               defaultFuelPrices[selectedFuelType]!)
           .toString(),
     );
@@ -98,9 +101,10 @@ class FuelLogPage extends StatelessWidget {
                         onSelectionChanged: (Set<String> newSelection) {
                           setModalState(() {
                             selectedFuelType = newSelection.first;
-                            // 切換油種時自動帶入參考油價
-                            unitPriceController.text =
-                                defaultFuelPrices[selectedFuelType]!.toString();
+                            // 切換油種時自動帶入最新油價
+                            final currentPrice = fuelPrices[selectedFuelType] ??
+                                defaultFuelPrices[selectedFuelType]!;
+                            unitPriceController.text = currentPrice.toString();
                           });
                         },
                       ),

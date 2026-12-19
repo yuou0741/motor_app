@@ -1,0 +1,820 @@
+[
+    {
+        "id": "bea09681573b6a49",
+        "type": "tab",
+        "label": "0_OM2M初始化",
+        "disabled": false,
+        "info": "建立 \r\nMotorApp、\r\nWeeklyFuelPrices、\r\nUserInit、\r\nRefuelRecords、\r\nMotorStatus\r\n資料夾的流程",
+        "env": []
+    },
+    {
+        "id": "d78cc8a3e3229d7c",
+        "type": "inject",
+        "z": "bea09681573b6a49",
+        "name": "建立 MotorApp(AE)",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 290,
+        "y": 380,
+        "wires": [
+            [
+                "502543ba50bd76c1"
+            ]
+        ]
+    },
+    {
+        "id": "502543ba50bd76c1",
+        "type": "function",
+        "z": "bea09681573b6a49",
+        "name": "組成 AE XML (MotorApp)",
+        "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=2\",\n    \"X-M2M-NM\": \"MotorApp\"\n};\nmsg.payload = `<om2m:ae xmlns:om2m=\"http://www.onem2m.org/xml/protocols\">\n    <api>motor-app</api>\n    <rr>false</rr>\n</om2m:ae>`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 530,
+        "y": 380,
+        "wires": [
+            [
+                "3d17f686f8684985"
+            ]
+        ]
+    },
+    {
+        "id": "3d17f686f8684985",
+        "type": "http request",
+        "z": "bea09681573b6a49",
+        "name": "POST OM2M in-cse",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/~/in-cse",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 820,
+        "y": 380,
+        "wires": [
+            [
+                "e99c52774b188cd6"
+            ]
+        ]
+    },
+    {
+        "id": "e99c52774b188cd6",
+        "type": "debug",
+        "z": "bea09681573b6a49",
+        "name": "Debug: 建立 MotorApp",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1080,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "936f11ca777d78f8",
+        "type": "inject",
+        "z": "bea09681573b6a49",
+        "name": "建立 WeeklyFuelPrices",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 300,
+        "y": 460,
+        "wires": [
+            [
+                "7f30a223dce0e5d0"
+            ]
+        ]
+    },
+    {
+        "id": "7f30a223dce0e5d0",
+        "type": "function",
+        "z": "bea09681573b6a49",
+        "name": "組成 CNT XML (WeeklyFuelPrices)",
+        "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=3\",\n    \"X-M2M-NM\": \"WeeklyFuelPrices\"\n};\nmsg.payload = `<om2m:cnt xmlns:om2m=\"http://www.onem2m.org/xml/protocols\"></om2m:cnt>`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 560,
+        "y": 460,
+        "wires": [
+            [
+                "d94d8ebca622e30c"
+            ]
+        ]
+    },
+    {
+        "id": "d94d8ebca622e30c",
+        "type": "http request",
+        "z": "bea09681573b6a49",
+        "name": "POST OM2M MotorApp",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/~/in-cse/in-name/MotorApp",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 830,
+        "y": 460,
+        "wires": [
+            [
+                "eb0d0edf1914ec8f"
+            ]
+        ]
+    },
+    {
+        "id": "eb0d0edf1914ec8f",
+        "type": "debug",
+        "z": "bea09681573b6a49",
+        "name": "Debug: 建立 WeeklyFuelPrices",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1110,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "8b95ab3cae4aae57",
+        "type": "inject",
+        "z": "bea09681573b6a49",
+        "name": "建立 UserInit",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 270,
+        "y": 540,
+        "wires": [
+            [
+                "ae88b6cb098e6a9a"
+            ]
+        ]
+    },
+    {
+        "id": "ae88b6cb098e6a9a",
+        "type": "function",
+        "z": "bea09681573b6a49",
+        "name": "組成 CNT XML (UserInit)",
+        "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=3\",\n    \"X-M2M-NM\": \"UserInit\"\n};\nmsg.payload = `<om2m:cnt xmlns:om2m=\"http://www.onem2m.org/xml/protocols\"></om2m:cnt>`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 530,
+        "y": 540,
+        "wires": [
+            [
+                "5eeb1cd0283b57f1"
+            ]
+        ]
+    },
+    {
+        "id": "5eeb1cd0283b57f1",
+        "type": "http request",
+        "z": "bea09681573b6a49",
+        "name": "POST OM2M MotorApp",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/~/in-cse/in-name/MotorApp",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 830,
+        "y": 540,
+        "wires": [
+            [
+                "7da5db092bf66cfb"
+            ]
+        ]
+    },
+    {
+        "id": "7da5db092bf66cfb",
+        "type": "debug",
+        "z": "bea09681573b6a49",
+        "name": "Debug: 建立 UserInit",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1080,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "f2faa54f224fbb65",
+        "type": "inject",
+        "z": "bea09681573b6a49",
+        "name": "建立 RefuelRecords",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 290,
+        "y": 620,
+        "wires": [
+            [
+                "554734bc5cde3e6d"
+            ]
+        ]
+    },
+    {
+        "id": "554734bc5cde3e6d",
+        "type": "function",
+        "z": "bea09681573b6a49",
+        "name": "組成 CNT XML (RefuelRecords)",
+        "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=3\",\n    \"X-M2M-NM\": \"RefuelRecords\"\n};\nmsg.payload = `<om2m:cnt xmlns:om2m=\"http://www.onem2m.org/xml/protocols\"></om2m:cnt>`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 550,
+        "y": 620,
+        "wires": [
+            [
+                "58e121947494f283"
+            ]
+        ]
+    },
+    {
+        "id": "58e121947494f283",
+        "type": "http request",
+        "z": "bea09681573b6a49",
+        "name": "POST OM2M MotorApp",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/~/in-cse/in-name/MotorApp",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 830,
+        "y": 620,
+        "wires": [
+            [
+                "c7ab1bee19b8f520"
+            ]
+        ]
+    },
+    {
+        "id": "c7ab1bee19b8f520",
+        "type": "debug",
+        "z": "bea09681573b6a49",
+        "name": "Debug: 建立 RefuelRecords",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1100,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "891bd54e910749de",
+        "type": "inject",
+        "z": "bea09681573b6a49",
+        "name": "建立 MotorStatus",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 280,
+        "y": 700,
+        "wires": [
+            [
+                "d951cb1f3da263be"
+            ]
+        ]
+    },
+    {
+        "id": "d951cb1f3da263be",
+        "type": "function",
+        "z": "bea09681573b6a49",
+        "name": "組成 CNT XML (MotorStatus)",
+        "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=3\",\n    \"X-M2M-NM\": \"MotorStatus\"\n};\nmsg.payload = `<om2m:cnt xmlns:om2m=\"http://www.onem2m.org/xml/protocols\"></om2m:cnt>`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 540,
+        "y": 700,
+        "wires": [
+            [
+                "07607be21524cd79"
+            ]
+        ]
+    },
+    {
+        "id": "07607be21524cd79",
+        "type": "http request",
+        "z": "bea09681573b6a49",
+        "name": "POST OM2M MotorApp",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/~/in-cse/in-name/MotorApp",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 830,
+        "y": 700,
+        "wires": [
+            [
+                "51170821740a773e"
+            ]
+        ]
+    },
+    {
+        "id": "51170821740a773e",
+        "type": "debug",
+        "z": "bea09681573b6a49",
+        "name": "Debug: 建立 MotorStatus",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1090,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "0898ca96c4873cce",
+        "type": "inject",
+        "z": "bea09681573b6a49",
+        "name": "建立 weather",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 270,
+        "y": 780,
+        "wires": [
+            [
+                "a18d288694f95a13"
+            ]
+        ]
+    },
+    {
+        "id": "a18d288694f95a13",
+        "type": "function",
+        "z": "bea09681573b6a49",
+        "name": "組成 CNT XML (weather)",
+        "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=3\",\n    \"X-M2M-NM\": \"weather\"\n};\nmsg.payload = `<om2m:cnt xmlns:om2m=\"http://www.onem2m.org/xml/protocols\"></om2m:cnt>`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 530,
+        "y": 780,
+        "wires": [
+            [
+                "1ccaf477616b01c1"
+            ]
+        ]
+    },
+    {
+        "id": "1ccaf477616b01c1",
+        "type": "http request",
+        "z": "bea09681573b6a49",
+        "name": "POST OM2M MotorApp",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/~/in-cse/in-name/MotorApp",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 830,
+        "y": 780,
+        "wires": [
+            [
+                "854228cf998bcda5"
+            ]
+        ]
+    },
+    {
+        "id": "854228cf998bcda5",
+        "type": "debug",
+        "z": "bea09681573b6a49",
+        "name": "Debug: 建立 weather",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1080,
+        "y": 780,
+        "wires": []
+    },
+    {
+        "id": "5a754d2148f6d458",
+        "type": "inject",
+        "z": "bea09681573b6a49",
+        "name": "建立 gps",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 260,
+        "y": 860,
+        "wires": [
+            [
+                "54e17627828232f0"
+            ]
+        ]
+    },
+    {
+        "id": "54e17627828232f0",
+        "type": "function",
+        "z": "bea09681573b6a49",
+        "name": "組成 CNT XML (gps)",
+        "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=3\",\n    \"X-M2M-NM\": \"gps\"\n};\nmsg.payload = `<om2m:cnt xmlns:om2m=\"http://www.onem2m.org/xml/protocols\"></om2m:cnt>`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 520,
+        "y": 860,
+        "wires": [
+            [
+                "bfdc44af8df99b56"
+            ]
+        ]
+    },
+    {
+        "id": "bfdc44af8df99b56",
+        "type": "http request",
+        "z": "bea09681573b6a49",
+        "name": "POST OM2M MotorApp",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/~/in-cse/in-name/MotorApp",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 830,
+        "y": 860,
+        "wires": [
+            [
+                "cf76de9cc08085b5"
+            ]
+        ]
+    },
+    {
+        "id": "cf76de9cc08085b5",
+        "type": "debug",
+        "z": "bea09681573b6a49",
+        "name": "Debug: 建立 gps",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1070,
+        "y": 860,
+        "wires": []
+    },
+    {
+        "id": "242e71f342051a79",
+        "type": "inject",
+        "z": "bea09681573b6a49",
+        "name": "建立 notify",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 260,
+        "y": 940,
+        "wires": [
+            [
+                "06b3088377150fa8"
+            ]
+        ]
+    },
+    {
+        "id": "06b3088377150fa8",
+        "type": "function",
+        "z": "bea09681573b6a49",
+        "name": "組成 CNT XML (notify)",
+        "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=3\",\n    \"X-M2M-NM\": \"notify\"\n};\nmsg.payload = `<om2m:cnt xmlns:om2m=\"http://www.onem2m.org/xml/protocols\"></om2m:cnt>`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 520,
+        "y": 940,
+        "wires": [
+            [
+                "e1118501285197a3"
+            ]
+        ]
+    },
+    {
+        "id": "e1118501285197a3",
+        "type": "http request",
+        "z": "bea09681573b6a49",
+        "name": "POST OM2M MotorApp",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/~/in-cse/in-name/MotorApp",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 830,
+        "y": 940,
+        "wires": [
+            [
+                "0bae6ae80a02463f"
+            ]
+        ]
+    },
+    {
+        "id": "0bae6ae80a02463f",
+        "type": "debug",
+        "z": "bea09681573b6a49",
+        "name": "Debug: 建立 notify",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1070,
+        "y": 940,
+        "wires": []
+    },
+    {
+        "id": "4c73fa7ad3e2b9f5",
+        "type": "inject",
+        "z": "bea09681573b6a49",
+        "name": "建立 gpsSub",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 270,
+        "y": 1020,
+        "wires": [
+            [
+                "d24562d0411ac740"
+            ]
+        ]
+    },
+    {
+        "id": "d24562d0411ac740",
+        "type": "function",
+        "z": "bea09681573b6a49",
+        "name": "gpsSub 訂閱",
+        "func": "msg.headers = {\n  \"X-M2M-Origin\": \"admin:admin\",\n  \"X-M2M-RI\": String(Date.now()),\n  \"Content-Type\": \"application/json;ty=23\",\n  \"Accept\": \"application/json\"\n};\nmsg.payload = { \"m2m:sub\": {\n  \"rn\": \"gpsSub\",\n  \"nu\": [\"http://127.0.0.1:1880/gps\"],\n  \"nct\": 2\n} };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 490,
+        "y": 1020,
+        "wires": [
+            [
+                "5c45d0801b0b7b87"
+            ]
+        ]
+    },
+    {
+        "id": "5c45d0801b0b7b87",
+        "type": "http request",
+        "z": "bea09681573b6a49",
+        "name": "POST OM2M MotorApp/gps",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/~/in-cse/in-name/MotorApp/gps",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 840,
+        "y": 1020,
+        "wires": [
+            [
+                "8c4f42ba8efb2383"
+            ]
+        ]
+    },
+    {
+        "id": "8c4f42ba8efb2383",
+        "type": "debug",
+        "z": "bea09681573b6a49",
+        "name": "gpsSub result",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1060,
+        "y": 1020,
+        "wires": []
+    }
+]

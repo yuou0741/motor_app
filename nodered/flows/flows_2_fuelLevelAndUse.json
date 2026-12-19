@@ -1,0 +1,280 @@
+[
+    {
+        "id": "431150e9fbf83dcf",
+        "type": "tab",
+        "label": "2_油量與油耗計算",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "fde5f2d75205c577",
+        "type": "inject",
+        "z": "431150e9fbf83dcf",
+        "name": "模擬: 使用者初始設定",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 160,
+        "y": 400,
+        "wires": [
+            [
+                "2c8f8ac308cda368"
+            ]
+        ]
+    },
+    {
+        "id": "2c8f8ac308cda368",
+        "type": "function",
+        "z": "431150e9fbf83dcf",
+        "name": "InitialUserState (初始化狀態)",
+        "func": "//temp for test, app input\nconst appInput = {\n    userId: \"user_001\",             //使用者ID\n    fuelTankCapacity: 6.0,          //油箱容量(L)\n    initialFuelConsumption: 35.0,   //初始平均油耗(km/L)\n    initialFuelLevel: 6.0,          //初始剩餘油量(L)\n    lowFuelDayThreshold: 3,         //低油量提醒門檻(天,3)\n    rainProbThreshold: 50           //雨天判定門檻(%, 50)\n};\n\nlet motorState = {\n    userId: appInput.userId,\n    fuelTankCapacity: appInput.fuelTankCapacity,\n    currentFuelConsumption: appInput.initialFuelConsumption,\n    currentFuelLevel: appInput.initialFuelLevel,\n    totalRange: appInput.initialFuelConsumption * appInput.fuelTankCapacity,\n    remainingRange: (appInput.initialFuelLevel - (appInput.fuelTankCapacity / 10)) * appInput.initialFuelConsumption,\n\n    //油耗校正\n    hasFullTankBaseline: true,      //是否有上次加滿的紀錄\n    distanceSinceLastFull: 0.0,\n    fuelAddedSinceLastFull: 0.0,\n    \n    //騎乘紀錄\n    reserveFuel: appInput.fuelTankCapacity / 10,\n    dailyRidingDistance: [],\n    avgDailyDistance: 0.0,\n    remainingDays: 0,\n    \n    //提醒flag\n    lowFuelDayThreshold: appInput.lowFuelDayThreshold,\n    rainProbThreshold: appInput.rainProbThreshold,\n    notifiedTwoFifths: false,\n    notifiedLowFuel: false,\n    lastLowFuelAlertDate: \"\",\n    notifiedRainPeriodEndDate: \"\"\n};\n\nglobal.set(\"motorState\", motorState);\n\nconst statusJson = JSON.stringify({\n    currentFuelLevel: motorState.currentFuelLevel,\n    remainingRange: motorState.remainingRange,\n    remainingDays: motorState.remainingDays,\n    currentFuelConsumption: motorState.currentFuelConsumption,\n    updatedAt: new Date().toISOString()\n});\n\nmsg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=4\"\n};\n\nmsg.payload = `<om2m:cin xmlns:om2m=\"http://www.onem2m.org/xml/protocols\">\n    <cnf>application/json</cnf>\n    <con>${statusJson}</con>\n</om2m:cin>`;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 400,
+        "wires": [
+            [
+                "7b8105a6eea3bd8d"
+            ]
+        ]
+    },
+    {
+        "id": "a20f5c0230a35a12",
+        "type": "inject",
+        "z": "431150e9fbf83dcf",
+        "name": "模擬: GPS 距離輸入",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"recordDistance\":15.5,\"gpsTimestamp\":\"2026-11-26T18:30:00+08:00\"}",
+        "payloadType": "json",
+        "x": 150,
+        "y": 500,
+        "wires": [
+            [
+                "bc0b1019ffaea856"
+            ]
+        ]
+    },
+    {
+        "id": "bc0b1019ffaea856",
+        "type": "function",
+        "z": "431150e9fbf83dcf",
+        "name": "計算油耗與日均距離",
+        "func": "// 從state拿資料\nlet state = global.get(\"motorState\");  \nif(!state){\n    node.error(\"尚未初始化使用者資料!\");\n    return null;\n}   \n\nconst distance = Math.round((parseFloat(msg.payload.recordDistance) || 0) * 100) / 100;\nconst rideDate = (msg.payload.gpsTimestamp || new Date().toISOString()).split(\"T\")[0];      //取出日期\n\n// 計算這次消耗了多少油\nconst fuelUsed = distance / state.currentFuelConsumption;\n\n// 更新剩餘油量\nstate.currentFuelLevel = Math.max(0, Math.round((state.currentFuelLevel - fuelUsed) * 100) / 100);\nif(state.hasFullTankBaseline){\n    state.distanceSinceLastFull = Math.round((state.distanceSinceLastFull + distance) * 100) / 100;\n}\n\n// 計算剩餘可騎公里\nstate.remainingRange = Math.round(Math.max(0, (state.currentFuelLevel - state.reserveFuel)) * state.currentFuelConsumption * 100) / 100;\n\n// 更新最近14個騎乘日\nlet dayRecord = state.dailyRidingDistance.find(d => d.date === rideDate);\nif (dayRecord) {    // 檢查有沒有今天的紀錄了 - 有\n    dayRecord.distance = Math.round((dayRecord.distance + distance) * 100) / 100;\n} else {    // 沒有\n    state.dailyRidingDistance.push({ date: rideDate, distance: distance });\n    // 只保留最近 14 個騎乘日\n    if (state.dailyRidingDistance.length > 14) {\n        state.dailyRidingDistance.shift();\n    }\n}\n\n// 計算日均騎乘距離\nconst daysCount = state.dailyRidingDistance.length;\nif (daysCount > 0) {\n    let distList = state.dailyRidingDistance.map(d => d.distance).sort((a, b) => a - b);    //排序\n    if (daysCount >= 3) {\n        distList = distList.slice(1, -1); // 去掉最小與最大\n    }\n    const sum = distList.reduce((acc, val) => acc + val, 0);\n    state.avgDailyDistance = Math.round((sum / distList.length) * 100) / 100;\n\n    // 計算剩餘可騎天數\n    state.remainingDays = state.avgDailyDistance > 0 \n        ? Math.round((state.remainingRange / state.avgDailyDistance) * 10) / 10 \n        : 0;\n}\n\n// state 存回去\nglobal.set(\"motorState\", state);\n\nconst statusJson = JSON.stringify({\n    currentFuelLevel: state.currentFuelLevel,\n    remainingRange: state.remainingRange,\n    remainingDays: state.remainingDays,\n    currentFuelConsumption: state.currentFuelConsumption,\n    updatedAt: new Date().toISOString()\n});\n\nmsg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=4\"\n};\n\nmsg.payload = `<om2m:cin xmlns:om2m=\"http://www.onem2m.org/xml/protocols\">\n    <cnf>application/json</cnf>\n    <con>${statusJson}</con>\n</om2m:cin>`;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 500,
+        "wires": [
+            [
+                "72f8b8b7c358016d"
+            ]
+        ]
+    },
+    {
+        "id": "e3356b61ec1da39e",
+        "type": "debug",
+        "z": "431150e9fbf83dcf",
+        "name": "Debug: GPS 更新油量",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 840,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "da5ae00eb38ab7de",
+        "type": "inject",
+        "z": "431150e9fbf83dcf",
+        "name": "模擬: 加油紀錄輸入",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{     \"recordId\": \"refuel_001\",     \"refuelPrice\": 100,     \"fuelType\": \"95\",     \"isFullTank\": true,     \"refuelTimestamp\": \"2026-11-29T14:00:00+08:00\" }",
+        "payloadType": "json",
+        "x": 150,
+        "y": 600,
+        "wires": [
+            [
+                "585e891226ae91a0"
+            ]
+        ]
+    },
+    {
+        "id": "585e891226ae91a0",
+        "type": "function",
+        "z": "431150e9fbf83dcf",
+        "name": "計算加油與油耗校正",
+        "func": "// 從state拿資料\nlet state = global.get(\"motorState\");  \nlet prices = global.get(\"weeklyFuelPrices\");\nif(!state){\n    node.error(\"尚未初始化使用者資料!\");\n    return null;\n}\nif(!prices){\n    node.error(\"需先執行油價抓取!\");\n    return null;\n}\n\n// app傳來的加油資料\nconst refuelPrice = parseFloat(msg.payload.refuelPrice) || 0;\nconst fuelType = msg.payload.fuelType;      //\"92\", \"95\", \"98\"\nconst isFullTank = msg.payload.isFullTank;  //boolean\n\nif (refuelPrice > 0) { state.notifiedTwoFifths = false; }\n\n// 該油種目前的價格\nconst unitPrice = prices[fuelType];\n\n// 計算加了幾公升(.3)\nconst addedLiters = Math.max(0, Math.round(refuelPrice / unitPrice * 1000) / 1000);\n\n// 根據有沒有加滿(isFullTank)，更新油量\nif(isFullTank){\n    state.currentFuelLevel = state.fuelTankCapacity;\n\n    if (state.hasFullTankBaseline && state.distanceSinceLastFull > 0) {\n        // 上次有加滿，更新加滿後累計加油量\n        state.fuelAddedSinceLastFull = Math.round((state.fuelAddedSinceLastFull + addedLiters) * 1000) / 1000;\n        //更新油耗\n        if (state.fuelAddedSinceLastFull > 0) { \n            state.currentFuelConsumption = Math.round((state.distanceSinceLastFull / state.fuelAddedSinceLastFull) * 100) / 100;\n        }\n        //更新總里程\n        state.totalRange = Math.round((state.currentFuelConsumption * state.fuelTankCapacity) * 100) / 100;\n    }\n    state.hasFullTankBaseline = true;\n    state.distanceSinceLastFull = 0;\n    state.fuelAddedSinceLastFull = 0;\n}else{\n    state.currentFuelLevel = Math.min(state.fuelTankCapacity, Math.round((state.currentFuelLevel + addedLiters) * 1000) / 1000);\n    if (state.hasFullTankBaseline) {\n        // 如果上次有加滿，但這次沒加滿，還是要累計油量\n        state.fuelAddedSinceLastFull = Math.round((state.fuelAddedSinceLastFull + addedLiters) * 1000) / 1000;\n    }\n}\n\n// 更新剩餘可騎公里(.3)\nstate.remainingRange = Math.max(0, Math.round((state.currentFuelLevel - state.reserveFuel) * state.currentFuelConsumption * 1000) / 1000);\n\n//更新剩餘可騎天數\nstate.remainingDays = state.avgDailyDistance > 0 \n        ? Math.round((state.remainingRange / state.avgDailyDistance) * 10) / 10 \n        : 0;\n\nglobal.set(\"motorState\", state);\n\nconst statusJson = JSON.stringify({\n    currentFuelLevel: state.currentFuelLevel,\n    remainingRange: state.remainingRange,\n    remainingDays: state.remainingDays,\n    currentFuelConsumption: state.currentFuelConsumption,\n    updatedAt: new Date().toISOString()\n});\n\nmsg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=4\"\n};\n\nmsg.payload = `<om2m:cin xmlns:om2m=\"http://www.onem2m.org/xml/protocols\">\n    <cnf>application/json</cnf>\n    <con>${statusJson}</con>\n</om2m:cin>`;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 600,
+        "wires": [
+            [
+                "42a3df12c5a13e44"
+            ]
+        ]
+    },
+    {
+        "id": "7b8105a6eea3bd8d",
+        "type": "http request",
+        "z": "431150e9fbf83dcf",
+        "name": "POST MotorStatus",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/~/in-cse/in-name/MotorApp/MotorStatus",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 630,
+        "y": 400,
+        "wires": [
+            [
+                "a19540854d75f43e"
+            ]
+        ]
+    },
+    {
+        "id": "42a3df12c5a13e44",
+        "type": "http request",
+        "z": "431150e9fbf83dcf",
+        "name": "POST MotorStatus",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/~/in-cse/in-name/MotorApp/MotorStatus",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 630,
+        "y": 600,
+        "wires": [
+            [
+                "9f57e554b48ce92c"
+            ]
+        ]
+    },
+    {
+        "id": "a19540854d75f43e",
+        "type": "debug",
+        "z": "431150e9fbf83dcf",
+        "name": "Debug: 初始化狀態",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 830,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "9f57e554b48ce92c",
+        "type": "debug",
+        "z": "431150e9fbf83dcf",
+        "name": "Debug: 加油更新狀態",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 840,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "72f8b8b7c358016d",
+        "type": "http request",
+        "z": "431150e9fbf83dcf",
+        "name": "POST MotorStatus",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/~/in-cse/in-name/MotorApp/MotorStatus",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 630,
+        "y": 500,
+        "wires": [
+            [
+                "e3356b61ec1da39e"
+            ]
+        ]
+    }
+]

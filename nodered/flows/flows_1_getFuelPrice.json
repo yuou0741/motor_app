@@ -1,0 +1,140 @@
+[
+    {
+        "id": "a472512bf909a8c9",
+        "type": "tab",
+        "label": "1_油價抓取",
+        "disabled": false,
+        "info": "從中油 API 抓取油價 (GET)\r\n新油價公布時間: 每週日 12:00\r\n油價更新時間: 每週一 00:00\r\n\r\n抓到後解析出 92, 95, 98 的油價 (到小數點後第二位)\r\n並存成 json格式",
+        "env": []
+    },
+    {
+        "id": "f3f0eb5226a96235",
+        "type": "inject",
+        "z": "a472512bf909a8c9",
+        "name": "定時: 抓取中油油價",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "00 00 * * 1",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 180,
+        "y": 440,
+        "wires": [
+            [
+                "b934a3e0aa858bab"
+            ]
+        ]
+    },
+    {
+        "id": "b934a3e0aa858bab",
+        "type": "http request",
+        "z": "a472512bf909a8c9",
+        "name": "GET 中油即時油價",
+        "method": "GET",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "https://vipmbr.cpc.com.tw//cpcstn/listpricewebservice.asmx/getCPCMainProdListPrice",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 410,
+        "y": 440,
+        "wires": [
+            [
+                "47c5dce42e517db6"
+            ]
+        ]
+    },
+    {
+        "id": "47c5dce42e517db6",
+        "type": "xml",
+        "z": "a472512bf909a8c9",
+        "name": "XML 轉 JSON",
+        "property": "payload",
+        "attr": "",
+        "chr": "",
+        "x": 620,
+        "y": 440,
+        "wires": [
+            [
+                "99401ba0f3a4fac7"
+            ]
+        ]
+    },
+    {
+        "id": "99401ba0f3a4fac7",
+        "type": "function",
+        "z": "a472512bf909a8c9",
+        "name": "解析 92/95/98 並組成 CIN",
+        "func": "const tables = msg.payload?.DataSet?.[\"diffgr:diffgram\"]?.[0]?.NewDataSet?.[0]?.tbTable || [];\n\nlet prices = {\n    \"92\": 0,\n    \"95\": 0,\n    \"98\": 0\n};\n\nfor(let item of tables) {\n    let productName = item.產品名稱[0];\n    let price = parseFloat(item.參考牌價[0]);\n\n    if(productName.includes(\"92無鉛\")){\n        prices[\"92\"] = price;\n    }else if(productName.includes(\"95無鉛\")){\n        prices[\"95\"] = price;\n    }else if(productName.includes(\"98無鉛\")){\n        prices[\"98\"] = price;\n    }\n}\n\nglobal.set(\"weeklyFuelPrices\", prices);\n\nconst jsonStr = JSON.stringify({\n    weeklyFuelPrices: prices,\n    updatedAt: new Date().toISOString()\n});\n\nmsg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=4\"\n};\n\nmsg.payload = `<om2m:cin xmlns:om2m=\"http://www.onem2m.org/xml/protocols\">\n    <cnf>application/json</cnf>\n    <con>${jsonStr}</con>\n</om2m:cin>`;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 190,
+        "y": 560,
+        "wires": [
+            [
+                "6eb7d48b738c64dc"
+            ]
+        ]
+    },
+    {
+        "id": "5b73e567aa3cac08",
+        "type": "debug",
+        "z": "a472512bf909a8c9",
+        "name": "Debug: 更新油價",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 690,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "id": "6eb7d48b738c64dc",
+        "type": "http request",
+        "z": "a472512bf909a8c9",
+        "name": "POST WeeklyFuelPrices",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/~/in-cse/in-name/MotorApp/WeeklyFuelPrices",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 450,
+        "y": 560,
+        "wires": [
+            [
+                "5b73e567aa3cac08"
+            ]
+        ]
+    }
+]

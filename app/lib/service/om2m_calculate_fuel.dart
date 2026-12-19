@@ -34,8 +34,8 @@ class MotorStatus {
 
 class Om2mCalculateFuel {
   // 等組員給伺服器資訊後，只需修改這兩行常數
-  // 注意：若用 Android 模擬器連電腦本機 OM2M，127.0.0.1 要改成 10.0.2.2
-  static const String baseUrl = 'http://127.0.0.1:8080/~/in-cse/in-name/MotorApp';
+  // 10.0.2.2 = Android 模擬器連到電腦本機；實機請改成電腦的區網 IP
+  static const String baseUrl = 'http://10.0.2.2:8080/~/in-cse/in-name/MotorApp';
   static const String origin = 'admin:admin';
 
   static Map<String, String> _headers({bool isPost = false}) => {
@@ -108,6 +108,22 @@ class Om2mCalculateFuel {
   /// 上傳加油紀錄到 MotorApp/RefuelRecords
   static Future<bool> postRefuelRecord(RefuelRecord record) {
     return _postContent('RefuelRecords', record.toJson());
+  }
+
+  /// 上傳目前座標到 MotorApp/gps
+  /// 格式對應 Node-RED「getGPS」節點：{ latitude, longitude, gpsTimestamp, recordDistance? }
+  static Future<bool> postGps({
+    required double latitude,
+    required double longitude,
+    DateTime? timestamp,
+    double? recordDistance,
+  }) {
+    return _postContent('gps', {
+      'latitude': latitude,
+      'longitude': longitude,
+      'gpsTimestamp': (timestamp ?? DateTime.now()).toIso8601String(),
+      'recordDistance': ?recordDistance,
+    });
   }
 
   /// 抓取最新車輛油量狀態 (MotorApp/MotorStatus/la)

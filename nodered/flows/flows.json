@@ -1,14 +1,6 @@
 [
     {
-        "id": "72c8d4917c7074b9",
-        "type": "tab",
-        "label": "流程1",
-        "disabled": false,
-        "info": "",
-        "env": []
-    },
-    {
-        "id": "bea09681573b6a49",
+        "id": "692b9e2321dcb2ad",
         "type": "tab",
         "label": "0_OM2M初始化",
         "disabled": false,
@@ -16,7 +8,7 @@
         "env": []
     },
     {
-        "id": "a472512bf909a8c9",
+        "id": "50f6558f77b84a2a",
         "type": "tab",
         "label": "1_油價抓取",
         "disabled": false,
@@ -24,7 +16,7 @@
         "env": []
     },
     {
-        "id": "431150e9fbf83dcf",
+        "id": "30a2f54af7d9f459",
         "type": "tab",
         "label": "2_油量與油耗計算",
         "disabled": false,
@@ -32,7 +24,7 @@
         "env": []
     },
     {
-        "id": "6b9c4500a75c2f0d",
+        "id": "32581ab8ff1555d4",
         "type": "tab",
         "label": "3_氣象與提醒廣播",
         "disabled": false,
@@ -46,9 +38,9 @@
         ]
     },
     {
-        "id": "d78cc8a3e3229d7c",
+        "id": "5e327558ee91fd79",
         "type": "inject",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "MotorApp",
         "props": [
             {
@@ -70,14 +62,14 @@
         "y": 380,
         "wires": [
             [
-                "502543ba50bd76c1"
+                "1e3cc2b39bde2f8b"
             ]
         ]
     },
     {
-        "id": "502543ba50bd76c1",
+        "id": "1e3cc2b39bde2f8b",
         "type": "function",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "function 1",
         "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=2\",\n    \"X-M2M-NM\": \"MotorApp\"\n};\nmsg.payload = `<om2m:ae xmlns:om2m=\"http://www.onem2m.org/xml/protocols\">\n    <api>motor-app</api>\n    <rr>false</rr>\n</om2m:ae>`;\nreturn msg;",
         "outputs": 1,
@@ -90,14 +82,14 @@
         "y": 380,
         "wires": [
             [
-                "3d17f686f8684985"
+                "bb1a602e8710229a"
             ]
         ]
     },
     {
-        "id": "3d17f686f8684985",
+        "id": "bb1a602e8710229a",
         "type": "http request",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "",
         "method": "POST",
         "ret": "txt",
@@ -114,14 +106,14 @@
         "y": 380,
         "wires": [
             [
-                "e99c52774b188cd6"
+                "db649d304c64127e"
             ]
         ]
     },
     {
-        "id": "e99c52774b188cd6",
+        "id": "db649d304c64127e",
         "type": "debug",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "debug 4",
         "active": true,
         "tosidebar": true,
@@ -135,9 +127,9 @@
         "wires": []
     },
     {
-        "id": "936f11ca777d78f8",
+        "id": "58bf88e1730b8b0c",
         "type": "inject",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "WeeklyFuelPrices",
         "props": [
             {
@@ -159,14 +151,14 @@
         "y": 460,
         "wires": [
             [
-                "7f30a223dce0e5d0"
+                "77b6d6148addac8a"
             ]
         ]
     },
     {
-        "id": "7f30a223dce0e5d0",
+        "id": "77b6d6148addac8a",
         "type": "function",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "function 2",
         "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=3\",\n    \"X-M2M-NM\": \"WeeklyFuelPrices\"\n};\nmsg.payload = `<om2m:cnt xmlns:om2m=\"http://www.onem2m.org/xml/protocols\"></om2m:cnt>`;\nreturn msg;",
         "outputs": 1,
@@ -179,14 +171,14 @@
         "y": 460,
         "wires": [
             [
-                "d94d8ebca622e30c"
+                "5556dd8839d244e1"
             ]
         ]
     },
     {
-        "id": "d94d8ebca622e30c",
+        "id": "5556dd8839d244e1",
         "type": "http request",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "",
         "method": "POST",
         "ret": "txt",
@@ -203,14 +195,14 @@
         "y": 460,
         "wires": [
             [
-                "eb0d0edf1914ec8f"
+                "a3a648492e24c55a"
             ]
         ]
     },
     {
-        "id": "eb0d0edf1914ec8f",
+        "id": "a3a648492e24c55a",
         "type": "debug",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "debug 5",
         "active": true,
         "tosidebar": true,
@@ -224,9 +216,9 @@
         "wires": []
     },
     {
-        "id": "6433b0c7ca3ed32b",
+        "id": "2de7e658dbd523a8",
         "type": "inject",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "weather",
         "props": [
             {
@@ -248,14 +240,14 @@
         "y": 540,
         "wires": [
             [
-                "ce89c617befc71f9"
+                "fbdf1c33a8ae5510"
             ]
         ]
     },
     {
-        "id": "ce89c617befc71f9",
+        "id": "fbdf1c33a8ae5510",
         "type": "function",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "function 3",
         "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=3\",\n    \"X-M2M-NM\": \"weather\"\n};\nmsg.payload = `<om2m:cnt xmlns:om2m=\"http://www.onem2m.org/xml/protocols\"></om2m:cnt>`;\nreturn msg;",
         "outputs": 1,
@@ -268,14 +260,14 @@
         "y": 540,
         "wires": [
             [
-                "03054dd6c5b2d424"
+                "11eb5298ac91b552"
             ]
         ]
     },
     {
-        "id": "03054dd6c5b2d424",
+        "id": "11eb5298ac91b552",
         "type": "http request",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "",
         "method": "POST",
         "ret": "txt",
@@ -292,14 +284,14 @@
         "y": 540,
         "wires": [
             [
-                "4c144def913a14df"
+                "dbd007877eba2732"
             ]
         ]
     },
     {
-        "id": "4c144def913a14df",
+        "id": "dbd007877eba2732",
         "type": "debug",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "debug 11",
         "active": true,
         "tosidebar": true,
@@ -314,9 +306,9 @@
         "wires": []
     },
     {
-        "id": "68932132db282d69",
+        "id": "323ed58c8dc984eb",
         "type": "inject",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "gps",
         "props": [
             {
@@ -338,14 +330,14 @@
         "y": 620,
         "wires": [
             [
-                "1a83de18b36a07d1"
+                "7679d4be5f5d985d"
             ]
         ]
     },
     {
-        "id": "1a83de18b36a07d1",
+        "id": "7679d4be5f5d985d",
         "type": "function",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "function 4",
         "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=3\",\n    \"X-M2M-NM\": \"gps\"\n};\nmsg.payload = `<om2m:cnt xmlns:om2m=\"http://www.onem2m.org/xml/protocols\"></om2m:cnt>`;\nreturn msg;",
         "outputs": 1,
@@ -358,14 +350,14 @@
         "y": 620,
         "wires": [
             [
-                "46ea9a8ed056c64e"
+                "4179a009f0766f09"
             ]
         ]
     },
     {
-        "id": "46ea9a8ed056c64e",
+        "id": "4179a009f0766f09",
         "type": "http request",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "",
         "method": "POST",
         "ret": "txt",
@@ -382,14 +374,14 @@
         "y": 620,
         "wires": [
             [
-                "d445877b4466ec9b"
+                "0e595d4e632e1268"
             ]
         ]
     },
     {
-        "id": "d445877b4466ec9b",
+        "id": "0e595d4e632e1268",
         "type": "debug",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "debug 12",
         "active": true,
         "tosidebar": true,
@@ -404,9 +396,9 @@
         "wires": []
     },
     {
-        "id": "8006b3a62ed75c83",
+        "id": "5d8a7d0c7b3d06cd",
         "type": "inject",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "notify",
         "props": [
             {
@@ -428,14 +420,14 @@
         "y": 700,
         "wires": [
             [
-                "fcda3cc8703168c5"
+                "af7f855b30203941"
             ]
         ]
     },
     {
-        "id": "fcda3cc8703168c5",
+        "id": "af7f855b30203941",
         "type": "function",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "function 5",
         "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=3\",\n    \"X-M2M-NM\": \"notify\"\n};\nmsg.payload = `<om2m:cnt xmlns:om2m=\"http://www.onem2m.org/xml/protocols\"></om2m:cnt>`;\nreturn msg;",
         "outputs": 1,
@@ -448,14 +440,14 @@
         "y": 700,
         "wires": [
             [
-                "db1ab66563c12c81"
+                "e340913101c0dc26"
             ]
         ]
     },
     {
-        "id": "db1ab66563c12c81",
+        "id": "e340913101c0dc26",
         "type": "http request",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "",
         "method": "POST",
         "ret": "txt",
@@ -472,14 +464,14 @@
         "y": 700,
         "wires": [
             [
-                "20e04d15bae93f39"
+                "71ad1ecc4851cd68"
             ]
         ]
     },
     {
-        "id": "20e04d15bae93f39",
+        "id": "71ad1ecc4851cd68",
         "type": "debug",
-        "z": "bea09681573b6a49",
+        "z": "692b9e2321dcb2ad",
         "name": "debug 13",
         "active": true,
         "tosidebar": true,
@@ -494,9 +486,9 @@
         "wires": []
     },
     {
-        "id": "f3f0eb5226a96235",
+        "id": "b11e499b375056fa",
         "type": "inject",
-        "z": "a472512bf909a8c9",
+        "z": "50f6558f77b84a2a",
         "name": "",
         "props": [
             {
@@ -518,14 +510,14 @@
         "y": 320,
         "wires": [
             [
-                "b934a3e0aa858bab"
+                "cd9edb664146db1a"
             ]
         ]
     },
     {
-        "id": "b934a3e0aa858bab",
+        "id": "cd9edb664146db1a",
         "type": "http request",
-        "z": "a472512bf909a8c9",
+        "z": "50f6558f77b84a2a",
         "name": "GET FuelPrice",
         "method": "GET",
         "ret": "txt",
@@ -542,14 +534,14 @@
         "y": 320,
         "wires": [
             [
-                "47c5dce42e517db6"
+                "d75e248615f3104b"
             ]
         ]
     },
     {
-        "id": "47c5dce42e517db6",
+        "id": "d75e248615f3104b",
         "type": "xml",
-        "z": "a472512bf909a8c9",
+        "z": "50f6558f77b84a2a",
         "name": "",
         "property": "payload",
         "attr": "",
@@ -558,14 +550,14 @@
         "y": 320,
         "wires": [
             [
-                "99401ba0f3a4fac7"
+                "db2553795f5aec9d"
             ]
         ]
     },
     {
-        "id": "99401ba0f3a4fac7",
+        "id": "db2553795f5aec9d",
         "type": "function",
-        "z": "a472512bf909a8c9",
+        "z": "50f6558f77b84a2a",
         "name": "findFuelPriceInJson",
         "func": "const tables = msg.payload?.DataSet?.[\"diffgr:diffgram\"]?.[0]?.NewDataSet?.[0]?.tbTable || [];\n\nlet prices = {\n    \"92\": 0,\n    \"95\": 0,\n    \"98\": 0\n};\n\nfor(let item of tables) {\n    let productName = item.產品名稱[0];\n    let price = parseFloat(item.參考牌價[0]);\n\n    if(productName.includes(\"92無鉛\")){\n        prices[\"92\"] = price;\n    }else if(productName.includes(\"95無鉛\")){\n        prices[\"95\"] = price;\n    }else if(productName.includes(\"98無鉛\")){\n        prices[\"98\"] = price;\n    }\n}\n\nglobal.set(\"weeklyFuelPrices\", prices);\n\nconst jsonStr = JSON.stringify({\n    weeklyFuelPrices: prices,\n    updatedAt: new Date().toISOString()\n});\n\nmsg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=4\"\n};\n\nmsg.payload = `<om2m:cin xmlns:om2m=\"http://www.onem2m.org/xml/protocols\">\n    <cnf>application/json</cnf>\n    <con>${jsonStr}</con>\n</om2m:cin>`;\n\nreturn msg;",
         "outputs": 1,
@@ -578,14 +570,14 @@
         "y": 320,
         "wires": [
             [
-                "6eb7d48b738c64dc"
+                "b7bb48d84b2b16bf"
             ]
         ]
     },
     {
-        "id": "5b73e567aa3cac08",
+        "id": "2f8c630eaa2f5404",
         "type": "debug",
-        "z": "a472512bf909a8c9",
+        "z": "50f6558f77b84a2a",
         "name": "debug 1",
         "active": true,
         "tosidebar": true,
@@ -600,9 +592,9 @@
         "wires": []
     },
     {
-        "id": "6eb7d48b738c64dc",
+        "id": "b7bb48d84b2b16bf",
         "type": "http request",
-        "z": "a472512bf909a8c9",
+        "z": "50f6558f77b84a2a",
         "name": "",
         "method": "POST",
         "ret": "txt",
@@ -619,14 +611,14 @@
         "y": 320,
         "wires": [
             [
-                "5b73e567aa3cac08"
+                "2f8c630eaa2f5404"
             ]
         ]
     },
     {
-        "id": "fde5f2d75205c577",
+        "id": "2cf013221a2cabbe",
         "type": "inject",
-        "z": "431150e9fbf83dcf",
+        "z": "30a2f54af7d9f459",
         "name": "appInitial",
         "props": [
             {
@@ -648,14 +640,14 @@
         "y": 400,
         "wires": [
             [
-                "2c8f8ac308cda368"
+                "e92a2ae148188ff3"
             ]
         ]
     },
     {
-        "id": "2c8f8ac308cda368",
+        "id": "e92a2ae148188ff3",
         "type": "function",
-        "z": "431150e9fbf83dcf",
+        "z": "30a2f54af7d9f459",
         "name": "InitailUserState",
         "func": "//temp for test, app input\nconst appInput = {\n    userId: \"user_001\",             //使用者ID\n    fuelTankCapacity: 6.0,          //油箱容量(L)\n    initialFuelConsumption: 35.0,   //初始平均油耗(km/L)\n    initialFuelLevel: 6.0,          //初始剩餘油量(L)\n    lowFuelDayThreshold: 3,         //低油量提醒門檻(天,3)\n    rainProbThreshold: 50           //雨天判定門檻(%, 50)\n};\n\nlet motorState = {\n    userId: appInput.userId,\n    fuelTankCapacity: appInput.fuelTankCapacity,\n    currentFuelConsumption: appInput.initialFuelConsumption,\n    currentFuelLevel: appInput.initialFuelLevel,\n    totalRange: appInput.initialFuelConsumption * appInput.fuelTankCapacity,\n    remainingRange: (appInput.initialFuelLevel - (appInput.fuelTankCapacity / 10)) * appInput.initialFuelConsumption,\n\n    //油耗校正\n    hasFullTankBaseline: true,\n    distanceSinceLastFull: 0.0,\n    fuelAddedSinceLastFull: 0.0,\n    \n    //騎乘紀錄\n    reserveFuel: appInput.fuelTankCapacity / 10,\n    dailyRidingDistance: [],\n    avgDailyDistance: 0.0,\n    remainingDays: 0,\n    \n    //提醒flag\n    lowFuelDayThreshold: appInput.lowFuelDayThreshold,\n    rainProbThreshold: appInput.rainProbThreshold,\n    notifiedTwoFifths: false,\n    notifiedLowFuel: false,\n    lastLowFuelAlertDate: \"\",\n    notifiedRainPeriodEndDate: \"\"\n};\n\nflow.set(\"motorState\", motorState);\n\nmsg.payload = {\n    saveSuccessful: true,\n    state: motorState\n};\nreturn msg;",
         "outputs": 1,
@@ -668,14 +660,14 @@
         "y": 400,
         "wires": [
             [
-                "d7bf59cd3e5ed851"
+                "6d75d8a941a9839e"
             ]
         ]
     },
     {
-        "id": "d7bf59cd3e5ed851",
+        "id": "6d75d8a941a9839e",
         "type": "debug",
-        "z": "431150e9fbf83dcf",
+        "z": "30a2f54af7d9f459",
         "name": "debug 2",
         "active": true,
         "tosidebar": true,
@@ -689,9 +681,9 @@
         "wires": []
     },
     {
-        "id": "a20f5c0230a35a12",
+        "id": "54728bc25f600feb",
         "type": "inject",
-        "z": "431150e9fbf83dcf",
+        "z": "30a2f54af7d9f459",
         "name": "gpsInput",
         "props": [
             {
@@ -713,14 +705,14 @@
         "y": 500,
         "wires": [
             [
-                "bc0b1019ffaea856"
+                "8b939e948a5d7efc"
             ]
         ]
     },
     {
-        "id": "bc0b1019ffaea856",
+        "id": "8b939e948a5d7efc",
         "type": "function",
-        "z": "431150e9fbf83dcf",
+        "z": "30a2f54af7d9f459",
         "name": "newGpsData",
         "func": "// 從state拿資料\nlet state = flow.get(\"motorState\");  \nif(!state){\n    node.error(\"尚未初始化使用者資料!\");\n    return null;\n}   \n\nconst distance = Math.round((parseFloat(msg.payload.recordDistance) || 0) * 100) / 100;\nconst rideDate = (msg.payload.gpsTimestamp || new Date().toISOString()).split(\"T\")[0];      //取出日期\n\n// 計算這次消耗了多少油\nconst fuelUsed = distance / state.currentFuelConsumption;\n\n// 更新剩餘油量\nstate.currentFuelLevel = Math.max(0, Math.round((state.currentFuelLevel - fuelUsed) * 100) / 100);\nif(state.hasFullTankBaseline){\n    state.distanceSinceLastFull = Math.round((state.distanceSinceLastFull + distance) * 100) / 100;\n}\n\n// 計算剩餘可騎公里\nstate.remainingRange = Math.round(Math.max(0, (state.currentFuelLevel - state.reserveFuel)) * state.currentFuelConsumption * 100) / 100;\n\n// 更新最近14個騎乘日\nlet dayRecord = state.dailyRidingDistance.find(d => d.date === rideDate);\nif (dayRecord) {    // 檢查有沒有今天的紀錄了 - 有\n    dayRecord.distance = Math.round((dayRecord.distance + distance) * 100) / 100;\n} else {    // 沒有\n    state.dailyRidingDistance.push({ date: rideDate, distance: distance });\n    // 只保留最近 14 個騎乘日\n    if (state.dailyRidingDistance.length > 14) {\n        state.dailyRidingDistance.shift();\n    }\n}\n\nlet distList = state.dailyRidingDistance.map(d => d.distance).sort((a, b) => a - b);\n\n// 計算日均騎乘距離\nconst daysCount = state.dailyRidingDistance.length;\nif (daysCount > 0) {\n    let distList = state.dailyRidingDistance.map(d => d.distance).sort((a, b) => a - b);    //排序\n    if (daysCount >= 3) {\n        distList = distList.slice(1, -1); // 去掉最小與最大\n    }\n    const sum = distList.reduce((acc, val) => acc + val, 0);\n    state.avgDailyDistance = Math.round((sum / distList.length) * 100) / 100;\n\n    // 計算剩餘可騎天數\n    state.remainingDays = state.avgDailyDistance > 0 \n        ? Math.round((state.remainingRange / state.avgDailyDistance) * 10) / 10 \n        : 0;\n}\n\n// state 存回去\nflow.set(\"motorState\", state);\nmsg.payload = {\n    receiveCheck: true,\n    summary: {\n        剩餘油量_L: state.currentFuelLevel,\n        剩餘可騎公里_km: state.remainingRange,\n        日均騎乘距離_km: state.avgDailyDistance,\n        預估可騎天數_天: state.remainingDays,\n        累計未滿油里程_km: state.distanceSinceLastFull\n    }\n};\nreturn msg;",
         "outputs": 1,
@@ -733,14 +725,14 @@
         "y": 500,
         "wires": [
             [
-                "e3356b61ec1da39e"
+                "4320f319a117ac1a"
             ]
         ]
     },
     {
-        "id": "e3356b61ec1da39e",
+        "id": "4320f319a117ac1a",
         "type": "debug",
-        "z": "431150e9fbf83dcf",
+        "z": "30a2f54af7d9f459",
         "name": "debug 3",
         "active": true,
         "tosidebar": true,
@@ -754,9 +746,9 @@
         "wires": []
     },
     {
-        "id": "da5ae00eb38ab7de",
+        "id": "f1a1bb89ad5cae5a",
         "type": "inject",
-        "z": "431150e9fbf83dcf",
+        "z": "30a2f54af7d9f459",
         "name": "appInput",
         "props": [
             {
@@ -778,14 +770,14 @@
         "y": 600,
         "wires": [
             [
-                "585e891226ae91a0"
+                "34dd059f6996149f"
             ]
         ]
     },
     {
-        "id": "585e891226ae91a0",
+        "id": "34dd059f6996149f",
         "type": "function",
-        "z": "431150e9fbf83dcf",
+        "z": "30a2f54af7d9f459",
         "name": "addFuel",
         "func": "// 從state拿資料\nlet state = flow.get(\"motorState\");  \nlet prices = global.get(\"weeklyFuelPrices\");\nif(!state){\n    node.error(\"尚未初始化使用者資料!\");\n    return null;\n}\nif(!prices){\n    node.error(\"需先執行油價抓取!\");\n    return null;\n}\n\n// app傳來的加油資料\nconst refuelPrice = parseFloat(msg.payload.refuelPrice) || 0;\nconst fuelType = msg.payload.fuelType;      //\"92\", \"95\", \"98\"\nconst isFullTank = msg.payload.isFullTank;  //boolean\n\n// 該油種目前的價格\nconst unitPrice = prices[fuelType];\n\n// 計算加了幾公升(.3)\nconst addedLiters = Math.max(0, Math.round(refuelPrice / unitPrice * 1000) / 1000);\n\n// 根據有沒有加滿(isFullTank)，更新油量\nif(isFullTank){\n    state.currentFuelLevel = state.fuelTankCapacity;\n}else{\n    state.currentFuelLevel = Math.min(state.fuelTankCapacity, Math.round((state.currentFuelLevel + addedLiters) * 1000) / 1000);\n}\n\n// 更新剩餘可騎公里(.3)\nstate.remainingRange = Math.max(0, Math.round((state.currentFuelLevel - state.reserveFuel) * state.currentFuelConsumption * 1000) / 1000);\n\n//更新剩餘可騎天數\nstate.remainingDays = state.avgDailyDistance > 0 \n        ? Math.round((state.remainingRange / state.avgDailyDistance) * 10) / 10 \n        : 0;\n\nflow.set(\"motorState\", state);\n\nmsg.payload = {\n    refuelPrice: true,\n    addedLiters: addedLiters,\n    summary: {\n        更新後剩餘油量_L: state.currentFuelLevel,\n        剩餘可騎公里_km: state.remainingRange,\n        預估可騎天數_天: state.remainingDays\n    }\n};\n\nreturn msg;",
         "outputs": 1,
@@ -798,14 +790,14 @@
         "y": 600,
         "wires": [
             [
-                "692d382512ae1aed"
+                "81b25e820b561086"
             ]
         ]
     },
     {
-        "id": "692d382512ae1aed",
+        "id": "81b25e820b561086",
         "type": "debug",
-        "z": "431150e9fbf83dcf",
+        "z": "30a2f54af7d9f459",
         "name": "debug 6",
         "active": true,
         "tosidebar": true,
@@ -819,9 +811,9 @@
         "wires": []
     },
     {
-        "id": "4fa432d6cee02378",
+        "id": "70ef08e0d42c3b3f",
         "type": "inject",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "",
         "props": [
             {
@@ -843,14 +835,14 @@
         "y": 200,
         "wires": [
             [
-                "c2961119d5dbe633"
+                "0d102874274ef2d9"
             ]
         ]
     },
     {
-        "id": "366446ac813ae7fd",
+        "id": "136f9274ef938917",
         "type": "http request",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "GET Weather",
         "method": "GET",
         "ret": "obj",
@@ -867,14 +859,14 @@
         "y": 200,
         "wires": [
             [
-                "ad773e461efd6d5b"
+                "8b0362b1983ecbed"
             ]
         ]
     },
     {
-        "id": "ad773e461efd6d5b",
+        "id": "8b0362b1983ecbed",
         "type": "function",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "table",
         "func": "const p = msg.payload;\nif (typeof p === 'string' || !p || !p.records) {\n  node.error('no records. status=' + msg.statusCode, msg);\n  return null;\n}\n\nconst list = p.records.Locations[0].Location;\nconst table = list.map(l => ({\n  county: l.LocationName,                 // 例如 \"連江縣\"、\"臺北市\"（用字以資料為準）\n  lat: parseFloat(l.Latitude),\n  lon: parseFloat(l.Longitude)\n}));\n\nglobal.set('countyTable', table, 'file');\nmsg.payload = `saved ${table.length} counties`;\nreturn msg;",
         "outputs": 1,
@@ -887,14 +879,14 @@
         "y": 200,
         "wires": [
             [
-                "4f0afb5bc551a885"
+                "90c0e01a89ac9673"
             ]
         ]
     },
     {
-        "id": "4f0afb5bc551a885",
+        "id": "90c0e01a89ac9673",
         "type": "debug",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "debug 7",
         "active": true,
         "tosidebar": true,
@@ -908,9 +900,9 @@
         "wires": []
     },
     {
-        "id": "12cd4f2f6357ee0c",
+        "id": "a087c7b6503674ec",
         "type": "http in",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "POST",
         "url": "/gps",
         "method": "post",
@@ -921,16 +913,16 @@
         "y": 280,
         "wires": [
             [
-                "a1a2e3c2671f3b8b"
+                "3d76dab389a4c742"
             ]
         ]
     },
     {
-        "id": "a1a2e3c2671f3b8b",
+        "id": "3d76dab389a4c742",
         "type": "function",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "getGPS",
-        "func": "let body = msg.payload;\n\n// OM2M 建立 subscription 時會先送一個驗證請求（vrq），只要回 200 就好\nif (body && body['m2m:sgn'] && body['m2m:sgn'].vrq) {\n  msg.statusCode = 200;\n  msg.headers = { 'X-M2M-RSC': '2000' };\n  msg.payload = '';\n  return msg;\n}\n\n// 取出實際資料\nlet data = body;\nif (body && body['m2m:sgn']) {\n  const rep = body['m2m:sgn'].nev && body['m2m:sgn'].nev.rep;\n  const cin = rep && rep['m2m:cin'];\n  data = cin ? cin.con : null;\n}\nif (typeof data === 'string') {\n  try { data = JSON.parse(data); } catch (e) { data = null; }\n}\n\n// 檢查必要欄位\nconst lat = data && parseFloat(data.latitude);\nconst lon = data && parseFloat(data.longitude);\nif (!data || isNaN(lat) || isNaN(lon)) {\n  node.warn('bad gps payload: ' + JSON.stringify(body).slice(0, 300));\n  msg.statusCode = 400;\n  msg.payload = { receiveCheck: false };\n  return msg;\n}\n\n// 存起來給天氣流程用\nflow.set('lastGps', { lat, lon, ts: data.gpsTimestamp });\n\n// 這次騎乘距離，交給油量模組用（先存 context，之後接油量流程再處理）\nif (data.recordDistance != null) {\n  flow.set('lastRecordDistance', {\n    km: parseFloat(data.recordDistance),\n    ts: data.gpsTimestamp\n  });\n}\n\nmsg.statusCode = 200;\nmsg.headers = { 'X-M2M-RSC': '2000' };\nmsg.payload = { receiveCheck: true };\nreturn msg;",
+        "func": "let body = msg.payload;\nif (Buffer.isBuffer(body)) body = body.toString('utf8');\n\nconst ok200 = () => { msg.statusCode = 200; msg.headers = { 'X-M2M-RSC': '2000' }; };\nconst unesc = s => s.replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, '$1')\n  .replace(/&quot;/g, '\"').replace(/&apos;/g, \"'\")\n  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');\n\nlet data = null;\n\nif (typeof body === 'string' && body.includes('m2m:sgn')) {\n  // OM2M 用 XML 推送通知\n  if (/<vrq>\\s*true\\s*<\\/vrq>/i.test(body)) {      // 建立訂閱時的驗證請求\n    ok200(); msg.payload = ''; return msg;\n  }\n  const m = body.match(/<con>([\\s\\S]*?)<\\/con>/);\n  data = m ? unesc(m[1]) : null;\n} else if (body && body['m2m:sgn']) {\n  // JSON 格式的通知\n  if (body['m2m:sgn'].vrq) { ok200(); msg.payload = ''; return msg; }\n  const rep = body['m2m:sgn'].nev && body['m2m:sgn'].nev.rep;\n  const cin = rep && rep['m2m:cin'];\n  data = cin ? cin.con : null;\n} else {\n  data = body;                                      // 直接 POST 座標 JSON（測試用）\n}\nif (typeof data === 'string') {\n  try { data = JSON.parse(data); } catch (e) { data = null; }\n}\n\n// 檢查必要欄位\nconst lat = data && parseFloat(data.latitude);\nconst lon = data && parseFloat(data.longitude);\nif (!data || isNaN(lat) || isNaN(lon)) {\n  node.warn('bad gps payload: ' + String(typeof body === 'string' ? body : JSON.stringify(body)).slice(0, 300));\n  msg.statusCode = 400;\n  msg.payload = { receiveCheck: false };\n  return msg;\n}\n\n// 存起來給天氣流程用\nflow.set('lastGps', { lat, lon, ts: data.gpsTimestamp });\n\n// 這次騎乘距離，交給油量模組用（先存 context，之後接油量流程再處理）\nif (data.recordDistance != null) {\n  flow.set('lastRecordDistance', {\n    km: parseFloat(data.recordDistance),\n    ts: data.gpsTimestamp\n  });\n}\n\nok200();\nmsg.payload = { receiveCheck: true };\nreturn msg;\n",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -941,14 +933,15 @@
         "y": 280,
         "wires": [
             [
-                "c389a128fdbaf74c"
+                "455f993180a158d1",
+                "e5e5e5e5e5e5e501"
             ]
         ]
     },
     {
-        "id": "c389a128fdbaf74c",
+        "id": "455f993180a158d1",
         "type": "http response",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "",
         "statusCode": "",
         "headers": {},
@@ -957,9 +950,9 @@
         "wires": []
     },
     {
-        "id": "f1eeb159b465a0a7",
+        "id": "a1fce841ac34e432",
         "type": "inject",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "",
         "props": [
             {
@@ -981,14 +974,14 @@
         "y": 500,
         "wires": [
             [
-                "f9b3a10d6d711293"
+                "092b5cc376623b5a"
             ]
         ]
     },
     {
-        "id": "f9b3a10d6d711293",
+        "id": "092b5cc376623b5a",
         "type": "function",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "findPlace",
         "func": "const pos = flow.get('lastGps');            // {lat, lon}，Flow B 寫入\nconst table = global.get('countyTable', 'file');\nif (!pos || !table) {\n  node.warn('lastGps=' + JSON.stringify(pos) + ' | countyTable=' + (table ? table.length : 'EMPTY'));\n  return null;\n}\nconst rad = x => x * Math.PI / 180;\nconst dist = (a, b) => {\n  const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);\n  const h = Math.sin(dLat / 2) ** 2 +\n            Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;\n  return 2 * 6371 * Math.asin(Math.sqrt(h));\n};\n\nlet best = null, bestD = Infinity;\nfor (const t of table) {\n  const d = dist(pos, t);\n  if (d < bestD) { bestD = d; best = t; }\n}\nif (bestD > 100) { node.warn('position too far from any county: ' + bestD.toFixed(0) + ' km'); return null; }\n\nflow.set('currentCounty', best.county);\nmsg.url = 'https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-D0047-091'\n  + '?Authorization=' + env.get('CWA_KEY')\n  + '&format=JSON'\n  + '&LocationName=' + encodeURIComponent(best.county);\nreturn msg;",
         "outputs": 1,
@@ -1001,14 +994,14 @@
         "y": 500,
         "wires": [
             [
-                "f6d181598a57022d"
+                "24037b4e1f07a47b"
             ]
         ]
     },
     {
-        "id": "f6d181598a57022d",
+        "id": "24037b4e1f07a47b",
         "type": "http request",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "",
         "method": "GET",
         "ret": "obj",
@@ -1025,15 +1018,15 @@
         "y": 500,
         "wires": [
             [
-                "4b1ed9b2209c54bc",
-                "3ce07c29ccb383d9"
+                "066fa979956fd734",
+                "df11f40c5610e4b5"
             ]
         ]
     },
     {
-        "id": "4b1ed9b2209c54bc",
+        "id": "066fa979956fd734",
         "type": "function",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "judgment",
         "func": "const p = msg.payload;\nif (typeof p === 'string' || !p || !p.records) {\n  node.error('no records. status=' + msg.statusCode + ' body=' + String(JSON.stringify(p)).slice(0, 300), msg);\n  return null;\n}\n\nconst threshold = flow.get('rainProbThreshold') ?? 50;\nconst county = flow.get('currentCounty');\nconst loc = p.records.Locations[0].Location.find(l => l.LocationName === county);\nif (!loc) { node.error('cannot find county ' + county, msg); return null; }\n\n// 診斷：列出每個因子的名稱、筆數、日期範圍（確認 7 天後可以刪掉）\nfor (const e of loc.WeatherElement) {\n  const t = e.Time || [];\n  node.warn(e.ElementName + ' | ' + t.length + ' 筆 | ' +\n    (t[0] ? t[0].StartTime : '-') + ' ~ ' + (t.length ? t[t.length - 1].StartTime : '-'));\n}\n\nconst el = loc.WeatherElement.find(e => e.ElementName === '12小時降雨機率');\nif (!el) {\n  node.error('no 12h rain element. have: ' + loc.WeatherElement.map(e => e.ElementName).join(','), msg);\n  return null;\n}\nfor (const t of el.Time) {\n  node.warn(t.StartTime.slice(5, 16) + ' → ' + JSON.stringify(t.ElementValue));\n}\n\nconst byDate = {};\nfor (const t of el.Time) {\n  const d = t.StartTime.slice(0, 10);\n  const v = parseInt(Object.values(t.ElementValue[0])[0]);\n  if (isNaN(v)) continue;\n  byDate[d] = Math.max(byDate[d] ?? 0, v);\n}\nconst days = Object.keys(byDate).sort()\n  .map(d => ({ date: d, maxPop: byDate[d], rainy: byDate[d] >= threshold }));\n\nconst periods = [];\nlet cur = null;\nconst nextDay = s => new Date(new Date(s + 'T00:00:00Z').getTime() + 86400000).toISOString().slice(0, 10);\nfor (const d of days) {\n  if (cur && nextDay(cur.end) !== d.date) {   // 中間缺資料的日子 → 雨期中斷\n    if (cur.len >= 2) periods.push(cur);\n    cur = null;\n  }\n  if (d.rainy) {\n    if (!cur) cur = { start: d.date, end: d.date, len: 1 };\n    else { cur.end = d.date; cur.len++; }\n  } else {\n    if (cur && cur.len >= 2) periods.push(cur);\n    cur = null;\n  }\n}\nif (cur && cur.len >= 2) periods.push(cur);\n\nconst nowMs = Date.now();\nconst slots = el.Time.map(t => {\n  const v = parseInt(Object.values(t.ElementValue[0])[0]);\n  return { start: t.StartTime, end: t.EndTime, pop: isNaN(v) ? null : v };\n}).filter(s => new Date(s.end).getTime() > nowMs);\nconst todayStr = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });\nconst curSlot = slots.find(s => new Date(s.start).getTime() <= nowMs);\nconst today = { date: todayStr, maxPop: byDate[todayStr] ?? null, currentPop: curSlot ? curSlot.pop : (slots[0] ? slots[0].pop : null) };\nconst next36h = slots.filter(s => new Date(s.start).getTime() < nowMs + 36 * 3600 * 1000);   // 涵蓋未來 36 小時的所有時段\n\nmsg.weather = { county, today, next36h, days, periods,\n                lastDataDate: days.length ? days[days.length - 1].date : null,\n                fetchedAt: new Date().toISOString() };\nflow.set('weather', msg.weather);\nreturn msg;",
         "outputs": 1,
@@ -1046,16 +1039,16 @@
         "y": 500,
         "wires": [
             [
-                "022682a3aec44459",
-                "2cc7ed34cd94bad2",
-                "f706e0378caad57c"
+                "e36d9c24016820c8",
+                "eb29bd382d590f77",
+                "26fa280fe60cf76a"
             ]
         ]
     },
     {
-        "id": "1847f7a2ba43463a",
+        "id": "70edb3ea4732bcb1",
         "type": "function",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "notification",
         "func": "msg.payload = { \"m2m:cin\": { con: JSON.stringify({\n  type: msg.notify.type,\n  startDate: msg.notify.start,\n  remainingDays: msg.notify.remainingDays,\n  periodEnd: msg.periodEnd\n}) } };\nmsg.headers = {\n  \"X-M2M-Origin\": \"admin:admin\",\n  \"X-M2M-RI\": String(Date.now()),\n  \"Content-Type\": \"application/json;ty=4;charset=UTF-8\"\n};\nmsg.url = \"http://127.0.0.1:8080/~/in-cse/in-name/MotorApp/notify\";\nreturn msg;",
         "outputs": 1,
@@ -1068,14 +1061,14 @@
         "y": 600,
         "wires": [
             [
-                "3edd85edd1f2a274"
+                "b4b745d7ec300c52"
             ]
         ]
     },
     {
-        "id": "3edd85edd1f2a274",
+        "id": "b4b745d7ec300c52",
         "type": "http request",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "POST notify",
         "method": "POST",
         "ret": "obj",
@@ -1092,15 +1085,15 @@
         "y": 600,
         "wires": [
             [
-                "dcae988a72ab434d",
-                "b9b0955698ec9e90"
+                "a3b409242af448ad",
+                "f964d2722ec70678"
             ]
         ]
     },
     {
-        "id": "dcae988a72ab434d",
+        "id": "a3b409242af448ad",
         "type": "debug",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "debug 8",
         "active": true,
         "tosidebar": true,
@@ -1114,74 +1107,9 @@
         "wires": []
     },
     {
-        "id": "af6fd6d58dfa78f2",
-        "type": "inject",
-        "z": "6b9c4500a75c2f0d",
-        "name": "",
-        "props": [
-            {
-                "p": "payload"
-            },
-            {
-                "p": "topic",
-                "vt": "str"
-            }
-        ],
-        "repeat": "",
-        "crontab": "",
-        "once": false,
-        "onceDelay": 0.1,
-        "topic": "",
-        "payload": "",
-        "payloadType": "date",
-        "x": 90,
-        "y": 380,
-        "wires": [
-            [
-                "a57be28cd0db6d2d"
-            ]
-        ]
-    },
-    {
-        "id": "a57be28cd0db6d2d",
-        "type": "function",
-        "z": "6b9c4500a75c2f0d",
-        "name": "test",
-        "func": "flow.set('lastGps', { lat: 25.0330, lon: 121.5654 });\nreturn msg;",
-        "outputs": 1,
-        "timeout": 0,
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 250,
-        "y": 380,
-        "wires": [
-            [
-                "4d16d03a134f439b"
-            ]
-        ]
-    },
-    {
-        "id": "4d16d03a134f439b",
+        "id": "df11f40c5610e4b5",
         "type": "debug",
-        "z": "6b9c4500a75c2f0d",
-        "name": "debug 9",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "false",
-        "statusVal": "",
-        "statusType": "auto",
-        "x": 460,
-        "y": 380,
-        "wires": []
-    },
-    {
-        "id": "3ce07c29ccb383d9",
-        "type": "debug",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "b",
         "active": true,
         "tosidebar": true,
@@ -1196,9 +1124,9 @@
         "wires": []
     },
     {
-        "id": "022682a3aec44459",
+        "id": "e36d9c24016820c8",
         "type": "debug",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "c",
         "active": true,
         "tosidebar": true,
@@ -1213,9 +1141,9 @@
         "wires": []
     },
     {
-        "id": "1bb4cf98321b6a19",
+        "id": "d64a4135e8f47ecb",
         "type": "debug",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "d",
         "active": true,
         "tosidebar": true,
@@ -1230,74 +1158,9 @@
         "wires": []
     },
     {
-        "id": "6b0864cfd9975f85",
-        "type": "debug",
-        "z": "6b9c4500a75c2f0d",
-        "name": "debug 10",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "false",
-        "statusVal": "",
-        "statusType": "auto",
-        "x": 460,
-        "y": 340,
-        "wires": []
-    },
-    {
-        "id": "ee854679a30255da",
+        "id": "eb29bd382d590f77",
         "type": "function",
-        "z": "6b9c4500a75c2f0d",
-        "name": "test",
-        "func": "flow.set('lastGps', { lat: 25.0330, lon: 121.5654 });\nflow.set('rainProbThreshold', 40);\nflow.set('remainingDays', 2);\nflow.set('notifiedRainPeriodEndDate', null);\nreturn msg;",
-        "outputs": 1,
-        "timeout": 0,
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 250,
-        "y": 340,
-        "wires": [
-            [
-                "6b0864cfd9975f85"
-            ]
-        ]
-    },
-    {
-        "id": "ae423fab30c8c7ed",
-        "type": "inject",
-        "z": "6b9c4500a75c2f0d",
-        "name": "",
-        "props": [
-            {
-                "p": "payload"
-            },
-            {
-                "p": "topic",
-                "vt": "str"
-            }
-        ],
-        "repeat": "",
-        "crontab": "",
-        "once": false,
-        "onceDelay": 0.1,
-        "topic": "",
-        "payload": "",
-        "payloadType": "date",
-        "x": 90,
-        "y": 340,
-        "wires": [
-            [
-                "ee854679a30255da"
-            ]
-        ]
-    },
-    {
-        "id": "2cc7ed34cd94bad2",
-        "type": "function",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "compareFuel",
         "func": "const { periods } = msg.weather;\nconst remainingDays = flow.get('remainingDays');\nconst lastNotified = flow.get('notifiedRainPeriodEndDate');\n\nif (!periods.length) { node.warn('no rain period, days=' + JSON.stringify(msg.weather.days)); return null; }\nif (remainingDays == null) { node.warn('remainingDays not set'); return null; }\n\nconst today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });\nconst p = periods[0];                                // 最近的一個雨期\nif (p.end === lastNotified) return null;             // 同一雨期只通知一次\n\nconst dayDiff = (a, b) => {\n  const ms = new Date(b).getTime() - new Date(a).getTime();\n  return Math.round(ms / 86400000);\n};\nconst needDays = dayDiff(today, p.end) + 1 + 1;      // 今天到雨期結束 + 預設再下一天\n\nconst fmt = d => `${+d.slice(5, 7)}月${+d.slice(8, 10)}日`;\nif (remainingDays < needDays) {\n  msg.notify = { type: 'rainRefuel', text: `${fmt(p.start)}前請加油`, start: p.start, remainingDays: Math.floor(remainingDays) };\n} else {\n  msg.notify = { type: 'rainInfo', start: p.start, remainingDays: Math.floor(remainingDays),\n    text: `${fmt(p.start)}起可能下雨，目前油量約可騎${Math.floor(remainingDays)}天` };\n}\nmsg.periodEnd = p.end;\nreturn msg;",
         "outputs": 1,
@@ -1310,15 +1173,15 @@
         "y": 600,
         "wires": [
             [
-                "1847f7a2ba43463a",
-                "1bb4cf98321b6a19"
+                "70edb3ea4732bcb1",
+                "d64a4135e8f47ecb"
             ]
         ]
     },
     {
-        "id": "b9b0955698ec9e90",
+        "id": "f964d2722ec70678",
         "type": "function",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "markNotified",
         "func": "if (msg.statusCode === 201 || msg.statusCode === 200) {\n  flow.set('notifiedRainPeriodEndDate', msg.periodEnd);\n} else {\n  node.warn('notify POST failed, status=' + msg.statusCode);\n}\nreturn null;",
         "outputs": 1,
@@ -1334,9 +1197,9 @@
         ]
     },
     {
-        "id": "c2961119d5dbe633",
+        "id": "0d102874274ef2d9",
         "type": "function",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "setUrl",
         "func": "msg.url = 'https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-D0047-091?Authorization=' + env.get('CWA_KEY') + '&format=JSON';\nreturn msg;",
         "outputs": 1,
@@ -1349,16 +1212,16 @@
         "y": 150,
         "wires": [
             [
-                "366446ac813ae7fd"
+                "136f9274ef938917"
             ]
         ]
     },
     {
-        "id": "f706e0378caad57c",
+        "id": "26fa280fe60cf76a",
         "type": "function",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "weatherToCin",
-        "func": "const w = msg.weather;\nmsg.payload = { \"m2m:cin\": { con: JSON.stringify({\n  county: w.county,\n  fetchedAt: w.fetchedAt,\n  today: w.today,\n  next36h: w.next36h,\n  days: w.days,\n  periods: w.periods\n}) } };\nmsg.headers = {\n  \"X-M2M-Origin\": \"admin:admin\",\n  \"X-M2M-RI\": String(Date.now()),\n  \"Content-Type\": \"application/json;ty=4;charset=UTF-8\"\n};\nmsg.url = \"http://127.0.0.1:8080/~/in-cse/in-name/MotorApp/weather\";\nreturn msg;",
+        "func": "const w = msg.weather;\nconst conStr = JSON.stringify({\n  county: w.county,\n  fetchedAt: w.fetchedAt,\n  today: w.today,\n  next36h: w.next36h,\n  days: w.days,\n  periods: w.periods\n}).replace(/[\\u0080-\\uffff]/g, c => '\\\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));\n\nmsg.payload = { \"m2m:cin\": { con: conStr } };\nmsg.headers = {\n  \"X-M2M-Origin\": \"admin:admin\",\n  \"X-M2M-RI\": String(Date.now()),\n  \"Content-Type\": \"application/json;ty=4;charset=UTF-8\"\n};\nmsg.url = \"http://127.0.0.1:8080/~/in-cse/in-name/MotorApp/weather\";\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -1369,14 +1232,14 @@
         "y": 560,
         "wires": [
             [
-                "3765d973f2417e18"
+                "4e5f716be8e07f9d"
             ]
         ]
     },
     {
-        "id": "3765d973f2417e18",
+        "id": "4e5f716be8e07f9d",
         "type": "http request",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "POST weather",
         "method": "POST",
         "ret": "obj",
@@ -1393,14 +1256,14 @@
         "y": 560,
         "wires": [
             [
-                "57ce402e42666e20"
+                "80ebaca37ee2d9bd"
             ]
         ]
     },
     {
-        "id": "57ce402e42666e20",
+        "id": "80ebaca37ee2d9bd",
         "type": "debug",
-        "z": "6b9c4500a75c2f0d",
+        "z": "32581ab8ff1555d4",
         "name": "weather POST result",
         "active": true,
         "tosidebar": true,
@@ -1413,5 +1276,25 @@
         "x": 1200,
         "y": 560,
         "wires": []
+    },
+    {
+        "id": "e5e5e5e5e5e5e501",
+        "type": "function",
+        "z": "32581ab8ff1555d4",
+        "name": "weatherTrigger",
+        "func": "// getGPS 收到座標後，判斷是否要重抓天氣（位置變動 >= 5 km 才觸發，避免狂打氣象署 API）\nconst st = msg.statusCode;\nconst ok = msg.payload && msg.payload.receiveCheck === true;\nif (st !== 200 || !ok) return null;          // 驗證請求或壞資料，不處理\n\nconst pos = flow.get('lastGps');\nif (!pos) return null;\n\nconst last = flow.get('weatherPos');         // 上次觸發天氣時的位置\nconst rad = x => x * Math.PI / 180;\nconst dist = (a, b) => {\n  const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);\n  const h = Math.sin(dLat / 2) ** 2 +\n            Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;\n  return 2 * 6371 * Math.asin(Math.sqrt(h));\n};\n\nconst THRESHOLD_KM = 5;\nif (last && dist(last, pos) < THRESHOLD_KM) return null;   // 沒移動多少，不重抓\n\nflow.set('weatherPos', { lat: pos.lat, lon: pos.lon });\nreturn { payload: 'gps-moved' };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 280,
+        "y": 380,
+        "wires": [
+            [
+                "092b5cc376623b5a"
+            ]
+        ]
     }
 ]

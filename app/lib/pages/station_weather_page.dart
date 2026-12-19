@@ -2,10 +2,11 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import '../models/fuel_models.dart';
+import '../models/location_point.dart';
+import '../service/location_service.dart';
+import '../service/nearby_station_service.dart';
 import '../service/notification_service.dart';
 import '../service/om2m_calculate_fuel.dart';
-
-typedef JsonMap = Map<String, dynamic>;
 
 /// 單筆時段預報（支援組員 Node-RED 的 next36h 格式）
 class HourlyWeather {
@@ -124,42 +125,6 @@ class WeatherData {
   }
 }
 
-/// 單筆加油站資料
-class GasStation {
-  final String name;
-  final String brand; // 中油 / 台塑
-  final double distanceKm;
-  final String address;
-  final bool is24Hours;
-  final List<String> fuelTypes;
-  final double? lat;
-  final double? lng;
-
-  const GasStation({
-    required this.name,
-    required this.brand,
-    required this.distanceKm,
-    required this.address,
-    required this.is24Hours,
-    required this.fuelTypes,
-    this.lat,
-    this.lng,
-  });
-
-  factory GasStation.fromJson(JsonMap json) => GasStation(
-        name: json['name'] as String? ?? '',
-        brand: json['brand'] as String? ?? '',
-        distanceKm: (json['distanceKm'] as num?)?.toDouble() ?? 0.0,
-        address: json['address'] as String? ?? '',
-        is24Hours: json['is24Hours'] as bool? ?? false,
-        fuelTypes: (json['fuelTypes'] as List<dynamic>? ?? ['92', '95'])
-            .map((e) => e.toString())
-            .toList(),
-        lat: (json['lat'] as num?)?.toDouble(),
-        lng: (json['lng'] as num?)?.toDouble(),
-      );
-}
-
 class StationWeatherPage extends StatefulWidget {
   final UserSettings settings;
 
@@ -179,6 +144,23 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
 
   WeatherData? _weather;
   List<GasStation> _stations = [];
+  bool _stationsAreLive = false; // true = 來自 Google Places，false = 離線預覽
+
+  final LocationService _locationService = LocationService();
+
+  /// 取得目前位置（沒有權限或定位失敗時回傳 null）
+  Future<LocationPoint?> _getCurrentLocation() async {
+    try {
+      final granted = await _locationService.requestPermission();
+      if (!granted) return null;
+      return await _locationService
+          .getCurrentPoint()
+          .timeout(const Duration(seconds: 10));
+    } catch (e) {
+      debugPrint('取得目前位置失敗: $e');
+      return null;
+    }
+  }
 
   @override
   void initState() {
@@ -227,8 +209,30 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
     });
 
     try {
-      // 嘗試從 OM2M 抓取組員 Node-RED 整理好的真實天氣資料
+      // 1. 先取得目前位置
+      final point = await _getCurrentLocation();
+
+      // 2. 座標回傳 OM2M (MotorApp/gps)，Node-RED 會依此更新天氣縣市；
+      //    同時用 Google Places 查附近加油站。兩者並行，不互相等待
+      final gpsUpload = point == null
+          ? Future.value(false)
+          : Om2mCalculateFuel.postGps(
+              latitude: point.latitude,
+              longitude: point.longitude,
+              timestamp: point.timestamp,
+            );
+      final stationsFuture = point == null
+          ? Future<List<GasStation>?>.value(null)
+          : NearbyStationService.fetchNearby(
+              lat: point.latitude,
+              lng: point.longitude,
+            );
+
+      await gpsUpload;
+
+      // 3. 從 OM2M 抓取組員 Node-RED 整理好的真實天氣資料
       final om2mWeather = await _fetchWeatherFromOm2m();
+      final liveStations = await stationsFuture;
 
       // 離線備援天氣資料
       const mockWeather = WeatherData(
@@ -265,7 +269,7 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
         ],
       );
 
-      // 附近加油站（等綠色組員接好 Google Maps API 後替換此處）
+      // 離線備援加油站（沒有定位權限、沒有 API Key 或 Google 查詢失敗時使用）
       const mockStations = [
         GasStation(
           name: '中油 祥豐站',
@@ -306,7 +310,8 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
       if (!mounted) return;
       setState(() {
         _weather = finalWeather;
-        _stations = mockStations;
+        _stationsAreLive = liveStations != null;
+        _stations = liveStations ?? mockStations;
         _isLoading = false;
       });
 
@@ -408,7 +413,9 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
                 ),
               ),
               Text(
-                '共 ${_filteredStations.length} 站',
+                _stationsAreLive
+                    ? '共 ${_filteredStations.length} 站'
+                    : '共 ${_filteredStations.length} 站（離線預覽）',
                 style: const TextStyle(fontSize: 13, color: Colors.black54),
               ),
             ],

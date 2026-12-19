@@ -486,6 +486,96 @@
         "wires": []
     },
     {
+        "id": "b7b7b7b7b7b7b701",
+        "type": "inject",
+        "z": "692b9e2321dcb2ad",
+        "name": "gpsSub",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 90,
+        "y": 780,
+        "wires": [
+            [
+                "b7b7b7b7b7b7b702"
+            ]
+        ]
+    },
+    {
+        "id": "b7b7b7b7b7b7b702",
+        "type": "function",
+        "z": "692b9e2321dcb2ad",
+        "name": "gpsSub 訂閱",
+        "func": "msg.headers = {\n  \"X-M2M-Origin\": \"admin:admin\",\n  \"X-M2M-RI\": String(Date.now()),\n  \"Content-Type\": \"application/json;ty=23\",\n  \"Accept\": \"application/json\"\n};\nmsg.payload = { \"m2m:sub\": {\n  \"rn\": \"gpsSub\",\n  \"nu\": [\"http://127.0.0.1:1880/gps\"],\n  \"nct\": 2\n} };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 280,
+        "y": 780,
+        "wires": [
+            [
+                "b7b7b7b7b7b7b703"
+            ]
+        ]
+    },
+    {
+        "id": "b7b7b7b7b7b7b703",
+        "type": "http request",
+        "z": "692b9e2321dcb2ad",
+        "name": "POST gpsSub",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/~/in-cse/in-name/MotorApp/gps",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 470,
+        "y": 780,
+        "wires": [
+            [
+                "b7b7b7b7b7b7b704"
+            ]
+        ]
+    },
+    {
+        "id": "b7b7b7b7b7b7b704",
+        "type": "debug",
+        "z": "692b9e2321dcb2ad",
+        "name": "gpsSub result",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 650,
+        "y": 780,
+        "wires": []
+    },
+    {
         "id": "b11e499b375056fa",
         "type": "inject",
         "z": "50f6558f77b84a2a",

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
 import '../models/fuel_models.dart';
 import '../models/location_point.dart';
 import '../service/location_service.dart';
@@ -326,6 +327,27 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
         _errorMessage = '無法取得資料，請檢查網路後重試';
         _isLoading = false;
       });
+    }
+  }
+
+  /// 開啟 Google 地圖機車導航（有裝 App 開 App，沒裝開網頁版）
+  Future<void> _navigateTo(GasStation station) async {
+    // 有座標用座標；離線假資料沒座標，改用「站名 地址」搜尋
+    final destination = (station.lat != null && station.lng != null)
+        ? '${station.lat},${station.lng}'
+        : '${station.name} ${station.address}';
+
+    final uri = Uri.https('www.google.com', '/maps/dir/', {
+      'api': '1',
+      'destination': destination,
+      'travelmode': 'two-wheeler',
+    });
+
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('無法開啟地圖，請確認已安裝 Google 地圖或瀏覽器')),
+      );
     }
   }
 
@@ -725,11 +747,7 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
             IconButton(
               icon: Icon(Icons.directions_outlined, color: colorScheme.primary),
               tooltip: '導航前往',
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('準備導航至「${station.name}」（之後串接外部地圖）')),
-                );
-              },
+              onPressed: () => _navigateTo(station),
             ),
           ],
         ),

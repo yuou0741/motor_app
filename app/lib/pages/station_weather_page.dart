@@ -316,11 +316,11 @@ class _StationWeatherPageState extends State<StationWeatherPage> {
         _isLoading = false;
       });
 
-      // 等畫面資料都更新完，再檢查降雨機率是否超過門檻並發通知
+      /*// 等畫面資料都更新完，再檢查降雨機率是否超過門檻並發通知
       await NotificationService.instance.checkRainAlert(
         rainProbability: finalWeather.currentRainProb,
         rainProbThreshold: widget.settings.rainProbThreshold,
-      );
+      );*/
     } catch (e) {
       if (!mounted) return;
       setState(() {

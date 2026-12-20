@@ -47,6 +47,24 @@ class NotificationService {
     return prefs.getBool(enabledPrefsKey) ?? true;
   }
 
+  /// 顯示來自 OM2M / Node-RED 的最新通知（ createdAt 避免重複跳出）
+  Future<void> showFromOm2m(Map<String, dynamic> data) async {
+    final prefs = await SharedPreferences.getInstance();
+    final createdAt = data['createdAt'] as String? ?? '';
+    final lastShown = prefs.getString('last_notify_at') ?? '';
+
+    // 如果沒有時間戳記，或這則已經跳過了，就不重複顯示
+    if (createdAt.isEmpty || createdAt == lastShown) return;
+
+    await showNotification(
+      id: (data['id'] as num?)?.toInt() ?? 1,
+      title: data['title'] as String? ?? '提醒',
+      body: data['body'] as String? ?? '',
+    );
+
+    await prefs.setString('last_notify_at', createdAt);
+  }
+
   /// 發送通知底層方法
   Future<void> showNotification({
     required int id,
@@ -81,6 +99,7 @@ class NotificationService {
     );
   }
 
+/*
   /// 檢查低油量提醒（id 固定為 1，避免重複洗版）
   Future<void> checkLowFuelAlert({
     required double currentFuelLevel,
@@ -114,5 +133,5 @@ class NotificationService {
             '目前降雨機率達 $rainProbability%（已達設定門檻 $rainProbThreshold%），建議趁雨勢不大時先去加油。',
       );
     }
-  }
+  }*/
 }

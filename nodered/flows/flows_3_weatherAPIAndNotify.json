@@ -34,7 +34,7 @@
         "topic": "",
         "payload": "",
         "payloadType": "date",
-        "x": 300,
+        "x": 380,
         "y": 380,
         "wires": [
             [
@@ -58,7 +58,7 @@
         "authType": "",
         "senderr": false,
         "headers": [],
-        "x": 620,
+        "x": 700,
         "y": 380,
         "wires": [
             [
@@ -78,7 +78,7 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 790,
+        "x": 870,
         "y": 380,
         "wires": [
             [
@@ -99,7 +99,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 940,
+        "x": 1020,
         "y": 380,
         "wires": []
     },
@@ -113,7 +113,7 @@
         "upload": false,
         "skipBodyParsing": false,
         "swaggerDoc": "",
-        "x": 290,
+        "x": 370,
         "y": 460,
         "wires": [
             [
@@ -133,7 +133,7 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 460,
+        "x": 540,
         "y": 460,
         "wires": [
             [
@@ -149,7 +149,7 @@
         "name": "",
         "statusCode": "",
         "headers": {},
-        "x": 630,
+        "x": 710,
         "y": 460,
         "wires": []
     },
@@ -174,7 +174,7 @@
         "topic": "",
         "payload": "",
         "payloadType": "date",
-        "x": 300,
+        "x": 380,
         "y": 660,
         "wires": [
             [
@@ -194,7 +194,7 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 500,
+        "x": 580,
         "y": 660,
         "wires": [
             [
@@ -218,7 +218,7 @@
         "authType": "",
         "senderr": false,
         "headers": [],
-        "x": 700,
+        "x": 780,
         "y": 660,
         "wires": [
             [
@@ -239,7 +239,7 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 880,
+        "x": 960,
         "y": 660,
         "wires": [
             [
@@ -261,7 +261,7 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 530,
+        "x": 610,
         "y": 780,
         "wires": [
             [
@@ -285,7 +285,7 @@
         "authType": "",
         "senderr": false,
         "headers": [],
-        "x": 720,
+        "x": 800,
         "y": 780,
         "wires": [
             [
@@ -305,7 +305,7 @@
         "complete": "false",
         "statusVal": "",
         "statusType": "auto",
-        "x": 920,
+        "x": 1000,
         "y": 780,
         "wires": []
     },
@@ -322,7 +322,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 870,
+        "x": 950,
         "y": 600,
         "wires": []
     },
@@ -339,7 +339,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 1070,
+        "x": 1150,
         "y": 660,
         "wires": []
     },
@@ -356,7 +356,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 510,
+        "x": 590,
         "y": 840,
         "wires": []
     },
@@ -365,14 +365,14 @@
         "type": "function",
         "z": "b9c51db3e19ee7a6",
         "name": "compareFuel",
-        "func": "// 從state拿資料\nlet state = global.get(\"motorState\");\nif (!state) {\n  node.error(\"尚未初始化使用者資料!\");\n  return null;\n}\n\nconst weather = msg.weather;\nconst today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });\nconst fmt = d => `${+d.slice(5, 7)}月${+d.slice(8, 10)}日`;\nlet alerts = [];\n\n// 2/5 油量提醒\nif (state.currentFuelLevel <= state.fuelTankCapacity * 0.4 && !state.notifiedTwoFifths) {\n  alerts.push({ \n    id: 1, \n    type: \"twoFifths\", \n    title: \"加油提醒\", \n    body: `剩餘油量約 ${state.currentFuelLevel} L\\n近期有空記得加油喔!`\n  });\n  state.notifiedTwoFifths = true;\n}\n\n// 油量過低提醒\nif (((state.remainingDays > 0 && state.remainingDays <= state.lowFuelDayThreshold) ||\n    (state.remainingRange < state.totalRange * 0.2)) &&\n    state.lastLowFuelAlertDate !== today) {\n  alerts.push({ \n    id: 1, \n    type: \"lowFuel\", \n    title: \"剩餘油量過低!\", \n    body: `預估僅剩約 ${Math.floor(state.remainingDays)} 天可騎\\n(約 ${Math.round(state.remainingRange)} km)\\n建議盡速加油!`\n  });\n  state.lastLowFuelAlertDate = today;\n  state.notifiedTwoFifths = true;\n}\n\n// 連續雨期提醒\nconst dayDiff = (a, b) => {\n  const ms = new Date(b).getTime() - new Date(a).getTime();\n  return Math.round(ms / 86400000);\n};\n\nif (weather && weather.periods && weather.periods.length > 0 && state.remainingDays > 0) {\n  const p = weather.periods[0];   //最近一個雨期\n  if (p.end !== state.notifiedRainPeriodEndDate) {\n    const needDays = dayDiff(today, p.end) + 1 + 1;      // 今天到雨期結束 + 預設再下一天\n    if (state.remainingDays < needDays) {\n      alerts.push({ \n        id: 2, \n        type: \"rainRefuel\", \n        title: \"要下雨了!\", \n        body: `${fmt(p.start)} 起可能下雨\\n目前油量約可騎 ${Math.floor(state.remainingDays)} 天\\n建議提前加油!`\n      });\n    } else {\n      alerts.push({ \n        id: 2, \n        type: \"rainInfo\", \n        title: \"要下雨了!\", \n        body: `${fmt(p.start)} 起可能下雨\\n目前油量約可騎 ${Math.floor(state.remainingDays)} 天`\n      });\n    }\n    state.notifiedRainPeriodEndDate = p.end;\n  }\n}\n\nglobal.set(\"motorState\", state);\n\nif (alerts.length === 0) return null;\nreturn [alerts.map(a => ({ payload: a }))];",
+        "func": "// 從state拿資料\nlet state = global.get(\"motorState\");\nif (!state) {\n  node.error(\"尚未初始化使用者資料!\");\n  return null;\n}\n\nconst weather = msg.weather;\nconst today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });\nconst fmt = d => `${+d.slice(5, 7)}月${+d.slice(8, 10)}日`;\nlet alerts = [];\n\n// 2/5 油量提醒\nif (state.currentFuelLevel <= state.fuelTankCapacity * 0.4 && !state.notifiedTwoFifths) {\n  alerts.push({ \n    id: 1, \n    type: \"twoFifths\", \n    title: \"加油提醒\", \n    body: `剩餘油量約 ${state.currentFuelLevel} L，近期有空記得加油喔!`\n  });\n  state.notifiedTwoFifths = true;\n}\n\n// 油量過低提醒\nif (((state.remainingDays > 0 && state.remainingDays <= state.lowFuelDayThreshold) ||\n    (state.remainingRange < state.totalRange * 0.2)) &&\n    state.lastLowFuelAlertDate !== today) {\n  alerts.push({ \n    id: 1, \n    type: \"lowFuel\", \n    title: \"剩餘油量過低!\", \n    body: `預估僅剩約 ${Math.floor(state.remainingDays)} 天可騎 (約 ${Math.round(state.remainingRange)} km)，建議盡速加油!`\n  });\n  state.lastLowFuelAlertDate = today;\n  state.notifiedTwoFifths = true;\n}\n\n// 連續雨期提醒\nconst dayDiff = (a, b) => {\n  const ms = new Date(b).getTime() - new Date(a).getTime();\n  return Math.round(ms / 86400000);\n};\n\nif (weather && weather.periods && weather.periods.length > 0 && state.remainingDays > 0) {\n  const p = weather.periods[0];   //最近一個雨期\n  if (p.end !== state.notifiedRainPeriodEndDate) {\n    const needDays = dayDiff(today, p.end) + 1 + 1;      // 今天到雨期結束 + 預設再下一天\n    if (state.remainingDays < needDays) {\n      alerts.push({ \n        id: 2, \n        type: \"rainRefuel\", \n        title: \"要下雨了!\", \n        body: `${fmt(p.start)} 起可能下雨，目前油量約可騎 ${Math.floor(state.remainingDays)} 天，建議提前加油!`\n      });\n    } else {\n      alerts.push({ \n        id: 2, \n        type: \"rainInfo\", \n        title: \"要下雨了!\", \n        body: `${fmt(p.start)} 起可能下雨，目前油量約可騎 ${Math.floor(state.remainingDays)} 天`\n      });\n    }\n    state.notifiedRainPeriodEndDate = p.end;\n  }\n}\n\nglobal.set(\"motorState\", state);\n\nif (alerts.length === 0) return null;\nreturn [alerts.map(a => ({ payload: a }))];",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 310,
+        "x": 390,
         "y": 780,
         "wires": [
             [
@@ -393,7 +393,7 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 450,
+        "x": 530,
         "y": 380,
         "wires": [
             [
@@ -413,7 +413,7 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1100,
+        "x": 1180,
         "y": 720,
         "wires": [
             [
@@ -437,7 +437,7 @@
         "authType": "",
         "senderr": false,
         "headers": [],
-        "x": 1280,
+        "x": 1360,
         "y": 720,
         "wires": [
             [
@@ -458,7 +458,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 1480,
+        "x": 1560,
         "y": 720,
         "wires": []
     },
@@ -474,11 +474,120 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 660,
+        "x": 740,
         "y": 520,
         "wires": [
             [
                 "092b5cc376623b5a"
+            ]
+        ]
+    },
+    {
+        "id": "5f8e96c32a14c433",
+        "type": "inject",
+        "z": "b9c51db3e19ee7a6",
+        "name": "輪詢 gps",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 240,
+        "y": 580,
+        "wires": [
+            [
+                "0627f5b0c2c688e5"
+            ]
+        ]
+    },
+    {
+        "id": "0627f5b0c2c688e5",
+        "type": "function",
+        "z": "b9c51db3e19ee7a6",
+        "name": "header",
+        "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Accept\": \"application/json\"\n};\nmsg.url = \"http://127.0.0.1:8080/~/in-cse/in-name/MotorApp/gps/la\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 580,
+        "wires": [
+            [
+                "a592c43c70147099"
+            ]
+        ]
+    },
+    {
+        "id": "a592c43c70147099",
+        "type": "http request",
+        "z": "b9c51db3e19ee7a6",
+        "name": "",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 240,
+        "y": 520,
+        "wires": [
+            [
+                "651f77759a43b6de"
+            ]
+        ]
+    },
+    {
+        "id": "651f77759a43b6de",
+        "type": "function",
+        "z": "b9c51db3e19ee7a6",
+        "name": "過濾重複資料",
+        "func": "const cin = msg.payload && msg.payload[\"m2m:cin\"];\nif (!cin || !cin.con) return null;\n\nconst lastRi = flow.get(\"lastGpsRi\");\nif (cin.ri === lastRi) return null;\n\nflow.set(\"lastGpsRi\", cin.ri);\nlet data = cin.con;\nif (typeof data === \"string\") {\n    try { data = JSON.parse(data); } catch (e) { return null; }\n}\nreturn { payload: data };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 520,
+        "wires": [
+            [
+                "3d76dab389a4c742"
+            ]
+        ]
+    },
+    {
+        "id": "91847b15fb47c9c7",
+        "type": "link in",
+        "z": "b9c51db3e19ee7a6",
+        "name": "link in 1",
+        "links": [
+            "d5fa0123d0ad0b27"
+        ],
+        "x": 235,
+        "y": 780,
+        "wires": [
+            [
+                "eb29bd382d590f77"
             ]
         ]
     }

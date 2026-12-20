@@ -28,7 +28,7 @@
         "topic": "",
         "payload": "",
         "payloadType": "date",
-        "x": 160,
+        "x": 300,
         "y": 400,
         "wires": [
             [
@@ -48,7 +48,7 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 400,
+        "x": 540,
         "y": 400,
         "wires": [
             [
@@ -77,7 +77,7 @@
         "topic": "",
         "payload": "{\"recordDistance\":15.5,\"gpsTimestamp\":\"2026-11-26T18:30:00+08:00\"}",
         "payloadType": "json",
-        "x": 150,
+        "x": 290,
         "y": 500,
         "wires": [
             [
@@ -97,11 +97,12 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 380,
+        "x": 520,
         "y": 500,
         "wires": [
             [
-                "72f8b8b7c358016d"
+                "72f8b8b7c358016d",
+                "d5fa0123d0ad0b27"
             ]
         ]
     },
@@ -118,7 +119,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 840,
+        "x": 980,
         "y": 500,
         "wires": []
     },
@@ -143,8 +144,8 @@
         "topic": "",
         "payload": "{     \"recordId\": \"refuel_001\",     \"refuelPrice\": 100,     \"fuelType\": \"95\",     \"isFullTank\": true,     \"refuelTimestamp\": \"2026-11-29T14:00:00+08:00\" }",
         "payloadType": "json",
-        "x": 150,
-        "y": 600,
+        "x": 290,
+        "y": 680,
         "wires": [
             [
                 "585e891226ae91a0"
@@ -163,8 +164,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 380,
-        "y": 600,
+        "x": 520,
+        "y": 680,
         "wires": [
             [
                 "42a3df12c5a13e44"
@@ -187,7 +188,7 @@
         "authType": "",
         "senderr": false,
         "headers": [],
-        "x": 630,
+        "x": 770,
         "y": 400,
         "wires": [
             [
@@ -211,8 +212,8 @@
         "authType": "",
         "senderr": false,
         "headers": [],
-        "x": 630,
-        "y": 600,
+        "x": 770,
+        "y": 680,
         "wires": [
             [
                 "9f57e554b48ce92c"
@@ -232,7 +233,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 830,
+        "x": 970,
         "y": 400,
         "wires": []
     },
@@ -249,8 +250,8 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 840,
-        "y": 600,
+        "x": 980,
+        "y": 680,
         "wires": []
     },
     {
@@ -269,12 +270,187 @@
         "authType": "",
         "senderr": false,
         "headers": [],
-        "x": 630,
+        "x": 770,
         "y": 500,
         "wires": [
             [
                 "e3356b61ec1da39e"
             ]
         ]
+    },
+    {
+        "id": "9b5d389430c91329",
+        "type": "http in",
+        "z": "431150e9fbf83dcf",
+        "name": "POST",
+        "url": "/refuel",
+        "method": "post",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 130,
+        "y": 620,
+        "wires": [
+            [
+                "b53922e3ed4b4229"
+            ]
+        ]
+    },
+    {
+        "id": "b53922e3ed4b4229",
+        "type": "function",
+        "z": "431150e9fbf83dcf",
+        "name": "parseRefuel",
+        "func": "let body = msg.payload;\nif (Buffer.isBuffer(body)) body = body.toString('utf8');\n\nconst ok200 = () => {\n  msg.statusCode = 200;\n  msg.headers = { 'X-M2M-RSC': '2000' };\n};\nconst unesc = s => s\n  .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, '$1')\n  .replace(/&quot;/g, '\"').replace(/&apos;/g, \"'\")\n  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');\n\nlet data = null;\n\nif (typeof body === 'string' && body.includes('m2m:sgn')) {\n  if (/<vrq>\\s*true\\s*<\\/vrq>/i.test(body)) {\n    ok200();\n    msg.payload = '';\n    return [msg, null]; // 只回 200 給 OM2M，不觸發計算\n  }\n  const m = body.match(/<con>([\\s\\S]*?)<\\/con>/);\n  data = m ? unesc(m[1]) : null;\n} else if (body && body['m2m:sgn']) {\n  if (body['m2m:sgn'].vrq) {\n    ok200();\n    msg.payload = '';\n    return [msg, null];\n  }\n  const rep = body['m2m:sgn'].nev && body['m2m:sgn'].nev.rep;\n  const cin = rep && rep['m2m:cin'];\n  data = cin ? cin.con : null;\n} else {\n  data = body;\n}\n\nif (typeof data === 'string') {\n  try { data = JSON.parse(data); } catch (e) { data = null; }\n}\n\nok200();\nif (!data || data.refuelPrice == null) {\n  msg.payload = { receiveCheck: false };\n  return [msg, null];\n}\n\n// 第 1 腳回 200 給 http response，第 2 腳送真實資料給「計算加油與油耗校正」\nreturn [{ statusCode: 200, headers: { 'X-M2M-RSC': '2000' }, payload: { receiveCheck: true } }, { payload: data }];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 310,
+        "y": 620,
+        "wires": [
+            [
+                "c505990b77ccb908",
+                "ff97b3e79cd359f9"
+            ],
+            [
+                "585e891226ae91a0"
+            ]
+        ]
+    },
+    {
+        "id": "c505990b77ccb908",
+        "type": "http response",
+        "z": "431150e9fbf83dcf",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 470,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "ff97b3e79cd359f9",
+        "type": "debug",
+        "z": "431150e9fbf83dcf",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 480,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "id": "746dd4e3db470690",
+        "type": "inject",
+        "z": "431150e9fbf83dcf",
+        "name": "輪詢 refuel",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 270,
+        "y": 760,
+        "wires": [
+            [
+                "511f8b902b255cac"
+            ]
+        ]
+    },
+    {
+        "id": "511f8b902b255cac",
+        "type": "function",
+        "z": "431150e9fbf83dcf",
+        "name": "header",
+        "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Accept\": \"application/json\"\n};\nmsg.url = \"http://127.0.0.1:8080/~/in-cse/in-name/MotorApp/RefuelRecords/la\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 440,
+        "y": 760,
+        "wires": [
+            [
+                "934f62d14e7ce49d"
+            ]
+        ]
+    },
+    {
+        "id": "934f62d14e7ce49d",
+        "type": "http request",
+        "z": "431150e9fbf83dcf",
+        "name": "",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 600,
+        "y": 760,
+        "wires": [
+            [
+                "655915bdc1f87bff"
+            ]
+        ]
+    },
+    {
+        "id": "655915bdc1f87bff",
+        "type": "function",
+        "z": "431150e9fbf83dcf",
+        "name": "過濾重複資料",
+        "func": "const cin = msg.payload && msg.payload[\"m2m:cin\"];\nif (!cin || !cin.con) return null;\n\nconst lastRi = flow.get(\"lastRefuelRi\");\nif (cin.ri === lastRi) return null; // 跟上次一樣就跳過\n\nflow.set(\"lastRefuelRi\", cin.ri);\nlet data = cin.con;\nif (typeof data === \"string\") {\n    try { data = JSON.parse(data); } catch (e) { return null; }\n}\nreturn { payload: data };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 780,
+        "y": 760,
+        "wires": [
+            [
+                "585e891226ae91a0"
+            ]
+        ]
+    },
+    {
+        "id": "d5fa0123d0ad0b27",
+        "type": "link out",
+        "z": "431150e9fbf83dcf",
+        "name": "link out 1",
+        "mode": "link",
+        "links": [
+            "91847b15fb47c9c7"
+        ],
+        "x": 695,
+        "y": 560,
+        "wires": []
     }
 ]

@@ -93,7 +93,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 1080,
+        "x": 1180,
         "y": 380,
         "wires": []
     },
@@ -183,7 +183,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 1110,
+        "x": 1210,
         "y": 460,
         "wires": []
     },
@@ -273,7 +273,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 1080,
+        "x": 1180,
         "y": 540,
         "wires": []
     },
@@ -363,7 +363,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 1100,
+        "x": 1200,
         "y": 620,
         "wires": []
     },
@@ -453,7 +453,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 1090,
+        "x": 1190,
         "y": 700,
         "wires": []
     },
@@ -543,7 +543,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 1080,
+        "x": 1180,
         "y": 780,
         "wires": []
     },
@@ -633,7 +633,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 1070,
+        "x": 1170,
         "y": 860,
         "wires": []
     },
@@ -723,7 +723,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 1070,
+        "x": 1170,
         "y": 940,
         "wires": []
     },
@@ -761,7 +761,7 @@
         "type": "function",
         "z": "bea09681573b6a49",
         "name": "gpsSub 訂閱",
-        "func": "msg.headers = {\n  \"X-M2M-Origin\": \"admin:admin\",\n  \"X-M2M-RI\": String(Date.now()),\n  \"Content-Type\": \"application/json;ty=23\",\n  \"Accept\": \"application/json\"\n};\nmsg.payload = { \"m2m:sub\": {\n  \"rn\": \"gpsSub\",\n  \"nu\": [\"http://127.0.0.1:1880/gps\"],\n  \"nct\": 2\n} };\nreturn msg;",
+        "func": "msg.headers = {\n  \"X-M2M-Origin\": \"admin:admin\",\n  \"Content-Type\": \"application/xml;ty=23\"\n};\nmsg.payload = `<m2m:sub xmlns:m2m=\"http://www.onem2m.org/xml/protocols\" rn=\"gpsSub\">\n  <nu>http://127.0.0.1:1880/gps</nu>\n  <nct>2</nct>\n</m2m:sub>`;\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -813,8 +813,98 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 1060,
+        "x": 1160,
         "y": 1020,
+        "wires": []
+    },
+    {
+        "id": "c37ca1d149dcfd3f",
+        "type": "inject",
+        "z": "bea09681573b6a49",
+        "name": "建立 refuelSub",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 280,
+        "y": 1100,
+        "wires": [
+            [
+                "d9eae7c01f11f53e"
+            ]
+        ]
+    },
+    {
+        "id": "d9eae7c01f11f53e",
+        "type": "function",
+        "z": "bea09681573b6a49",
+        "name": "refuelSub 訂閱",
+        "func": "msg.headers = {\n  \"X-M2M-Origin\": \"admin:admin\",\n  \"Content-Type\": \"application/xml;ty=23\"\n};\nmsg.payload = `<m2m:sub xmlns:m2m=\"http://www.onem2m.org/xml/protocols\" rn=\"refuelSub\">\n  <nu>http://127.0.0.1:1880/refuel</nu>\n  <nct>2</nct>\n</m2m:sub>`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 500,
+        "y": 1100,
+        "wires": [
+            [
+                "259a26932a2863cc"
+            ]
+        ]
+    },
+    {
+        "id": "259a26932a2863cc",
+        "type": "http request",
+        "z": "bea09681573b6a49",
+        "name": "POST OM2M MotorApp/RefuelRecords",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/~/in-cse/in-name/MotorApp/RefuelRecords",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 880,
+        "y": 1100,
+        "wires": [
+            [
+                "ba10fe8021f223e0"
+            ]
+        ]
+    },
+    {
+        "id": "ba10fe8021f223e0",
+        "type": "debug",
+        "z": "bea09681573b6a49",
+        "name": "refuelSub result",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1160,
+        "y": 1100,
         "wires": []
     }
 ]

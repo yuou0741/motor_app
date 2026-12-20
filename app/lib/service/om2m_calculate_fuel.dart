@@ -36,6 +36,7 @@ class Om2mCalculateFuel {
   // 等組員給伺服器資訊後，只需修改這兩行常數
   // 10.0.2.2 = Android 模擬器連到電腦本機；實機請改成電腦的區網 IP
   static const String baseUrl = 'http://10.0.2.2:8080/~/in-cse/in-name/MotorApp';
+  //static const String baseUrl = 'http://192.168.137.211:8080/~/in-cse/in-name/MotorApp';
   static const String origin = 'admin:admin';
 
   static Map<String, String> _headers({bool isPost = false}) => {
@@ -144,5 +145,10 @@ class Om2mCalculateFuel {
       '95': (prices['95'] as num?)?.toDouble() ?? 30.5,
       '98': (prices['98'] as num?)?.toDouble() ?? 32.5,
     };
+  }
+
+  /// 抓取最新通知 (MotorApp/notify/la)
+  static Future<JsonMap?> fetchLatestNotify() async {
+    return await _getLatestContent('notify');
   }
 }

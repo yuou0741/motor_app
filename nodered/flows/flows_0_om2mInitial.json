@@ -581,7 +581,7 @@
         "type": "function",
         "z": "bea09681573b6a49",
         "name": "組成 CNT XML (gps)",
-        "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=3\",\n    \"X-M2M-NM\": \"gps\"\n};\nmsg.payload = `<om2m:cnt xmlns:om2m=\"http://www.onem2m.org/xml/protocols\"></om2m:cnt>`;\nreturn msg;",
+        "func": "msg.headers = {\n    \"X-M2M-Origin\": \"admin:admin\",\n    \"Content-Type\": \"application/xml;ty=3\",\n    \"X-M2M-NM\": \"gps\"\n};\nmsg.payload = `<om2m:cnt xmlns:om2m=\"http://www.onem2m.org/xml/protocols\"><mni>100</mni></om2m:cnt>`;\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,

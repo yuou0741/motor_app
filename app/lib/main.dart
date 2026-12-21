@@ -85,7 +85,7 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
     _tracking.init(); // 不加 await，不擋畫面
 
     _notifyTimer = Timer.periodic(const Duration(seconds: 30), (_) {
-      _checkOm2mNotify();
+      _syncFromOm2m();
     });
   }
 
@@ -175,10 +175,9 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
       if (_remainingDays != null) {
         await prefs.setDouble('remaining_days', _remainingDays!);
       }
-
-      //await _triggerLowFuelCheck();
-      await _checkOm2mNotify();
     }
+    //await _triggerLowFuelCheck();
+      await _checkOm2mNotify();
   }
 
   //打開 App 或手動下拉整理也重整

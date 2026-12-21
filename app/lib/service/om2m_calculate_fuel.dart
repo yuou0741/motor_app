@@ -35,7 +35,8 @@ class MotorStatus {
 class Om2mCalculateFuel {
   // 等組員給伺服器資訊後，只需修改這兩行常數
   // 10.0.2.2 = Android 模擬器連到電腦本機；實機請改成電腦的區網 IP
-  static const String baseUrl = 'http://10.0.2.2:8080/~/in-cse/in-name/MotorApp';
+  //static const String baseUrl = 'http://10.0.2.2:8080/~/in-cse/in-name/MotorApp';
+  static const String baseUrl = 'https://dirt-camcorder-maintains-examinations.trycloudflare.com/~/in-cse/in-name/MotorApp';
   //static const String baseUrl = 'http://192.168.137.211:8080/~/in-cse/in-name/MotorApp';
   static const String origin = 'admin:admin';
 
